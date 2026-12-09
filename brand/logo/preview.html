@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aroma Affaire · logo in use</title>
+<link rel="icon" href="favicon/icon-32.png">
+<style>
+  :root {
+    --cream: #F7F4F1; --sand: #EDE7E1; --ink: #1B1214; --velvet: #651A2B;
+    --deep: #33101A; --blush: #F3E4E2; --rose: #D96E80;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--cream); color: var(--ink); font: 15px/1.5 system-ui, sans-serif; }
+  main { max-width: 1240px; margin: 0 auto; padding: 48px 24px 96px; }
+  h1 { font-size: 40px; letter-spacing: -0.02em; margin: 0 0 6px; }
+  h2 { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--velvet); margin: 64px 0 18px; }
+  p.lead { color: #6b5d60; margin: 0; max-width: 620px; }
+  .grid { display: grid; gap: 16px; }
+  .g4 { grid-template-columns: repeat(4, 1fr); }
+  .g3 { grid-template-columns: repeat(3, 1fr); }
+  .g2 { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 900px) { .g4, .g3 { grid-template-columns: repeat(2, 1fr); } .g2 { grid-template-columns: 1fr; } }
+  .tile { border-radius: 28px; min-height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 28px 28px 48px; position: relative; overflow: hidden; }
+  .tile small { position: absolute; left: 20px; bottom: 16px; font-size: 12px; opacity: .65; }
+  .cream { background: var(--cream); outline: 1px solid #e6dfda; }
+  .white { background: #fff; }
+  .velvet { background: radial-gradient(120% 90% at 20% 0%, #7a2236, var(--velvet) 45%, var(--deep)); color: #fff; }
+  .ink { background: var(--ink); color: #fff; }
+  .blush { background: var(--blush); }
+  .stage { background: radial-gradient(90% 80% at 50% 20%, #fbf9f7, #e9e2dc); }
+
+  /* Bottles */
+  .bottle { position: relative; width: 170px; height: 230px; margin-top: 60px; border-radius: 18px 18px 22px 22px;
+    background: linear-gradient(100deg, rgba(255,255,255,.55), rgba(255,255,255,.12) 30%, rgba(255,255,255,.05) 60%, rgba(255,255,255,.45));
+    box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.7), inset 0 -40px 60px rgba(0,0,0,.06), 0 30px 40px -20px rgba(51,16,26,.35); backdrop-filter: blur(2px); }
+  .bottle.clear { background-color: rgba(233,224,218,.55); }
+  .bottle.red { background-color: rgba(122,20,38,.82); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35), inset 0 -40px 60px rgba(0,0,0,.25), 0 30px 40px -20px rgba(51,16,26,.6); }
+  .bottle::before { content: ""; position: absolute; left: 50%; top: -58px; width: 64px; height: 58px; transform: translateX(-50%);
+    border-radius: 10px 10px 4px 4px; background: linear-gradient(90deg, #2a1b1e, #4a3539 45%, #1b1214); }
+  .bottle::after { content: ""; position: absolute; left: 50%; top: -6px; width: 40px; height: 8px; transform: translateX(-50%); background: #c9c0bb; border-radius: 2px; }
+  .label { position: absolute; left: 22px; right: 22px; top: 54px; bottom: 54px; background: var(--cream); border-radius: 6px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .label img { width: 84%; }
+  .label span { font-size: 8px; letter-spacing: .2em; color: var(--ink); }
+  .etch { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  .etch img { width: 52%; opacity: .78; mix-blend-mode: screen; filter: blur(.2px); }
+  .foil img { width: 54%; filter: drop-shadow(0 1px 0 rgba(0,0,0,.35)); }
+
+  /* Cap top */
+  .cap { width: 190px; height: 190px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #4a3539, #1b1214 70%);
+    box-shadow: inset 0 0 0 6px #2a1b1e, inset 0 0 0 7px rgba(255,255,255,.08), 0 20px 30px -12px rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; }
+  .cap img { height: 46%; filter: drop-shadow(0 -1px 0 rgba(0,0,0,.5)); }
+
+  /* Boxes */
+  .box { position: relative; width: 210px; height: 290px; border-radius: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    box-shadow: 0 34px 40px -24px rgba(51,16,26,.55); }
+  .box.v { background: linear-gradient(160deg, #78233a, var(--velvet) 50%, #4c1220); }
+  .box.c { background: linear-gradient(160deg, #fbf9f7, #efe8e2); }
+  .box img.stack { width: 64%; }
+  .box .base { position: absolute; bottom: 18px; font-size: 8px; letter-spacing: .22em; }
+  .side { width: 70px; height: 290px; border-radius: 4px; background: linear-gradient(90deg, #4c1220, #5d1829); display: flex; align-items: center; justify-content: center; box-shadow: 0 34px 40px -24px rgba(51,16,26,.55); }
+  .side img { width: 230px; transform: rotate(-90deg); flex: none; }
+  .boxes { display: flex; align-items: flex-end; gap: 4px; }
+
+  /* Sticker */
+  .sticker { width: 190px; height: 190px; border-radius: 50%; background: var(--velvet); display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 24px -12px rgba(51,16,26,.6); }
+  .sticker img { width: 86%; }
+
+  /* Tissue */
+  .tissue { position: absolute; inset: 0; width: 100%; height: 100%; background: var(--blush); }
+  .tissue-fade { position: absolute; inset: 0; background: var(--blush); opacity: .86; }
+  .tissue-card { position: relative; background: #fff; border-radius: 18px; padding: 22px 26px; text-align: center; box-shadow: 0 10px 30px -12px rgba(51,16,26,.3); }
+  .tissue-card img { width: 220px; display: block; }
+
+  /* Browser tab */
+  .tab { background: #e9e5e3; border-radius: 14px; padding: 10px; width: 100%; max-width: 360px; }
+  .tab .t { background: #fff; border-radius: 10px 10px 0 0; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; font-size: 13px; }
+  .tab .t img { width: 16px; height: 16px; }
+  .tab .bar { background: #fff; height: 34px; border-radius: 0 10px 10px 10px; }
+  .sizes { display: flex; align-items: flex-end; gap: 22px; }
+  .sizes figure { margin: 0; text-align: center; font-size: 11px; color: #6b5d60; }
+
+  .row { display: flex; gap: 28px; align-items: center; justify-content: center; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Aroma Affaire logo</h1>
+  <p class="lead">The niche: an arched doorway that is also the shoulder of a bottle, holding the italic A from the website. One mark, two weights (line and solid), a wordmark, a stacked lockup and a seal. Every file is outlined, so it prints the same anywhere.</p>
+
+  <h2>On every ground</h2>
+  <div class="grid g4">
+    <div class="tile cream"><img src="svg/aroma-affaire-stacked-velvet.svg" style="width:72%"><small>Cream · velvet</small></div>
+    <div class="tile white"><img src="svg/aroma-affaire-stacked-ink.svg" style="width:72%"><small>White · ink</small></div>
+    <div class="tile velvet"><img src="svg/aroma-affaire-stacked-blush.svg" style="width:72%"><small>Velvet · blush foil</small></div>
+    <div class="tile ink"><img src="svg/aroma-affaire-stacked-white.svg" style="width:72%"><small>Ink · white</small></div>
+  </div>
+
+  <h2>Bottles</h2>
+  <div class="grid g3">
+    <div class="tile stage"><div class="bottle clear"><div class="label"><img src="svg/aroma-affaire-stacked-ink.svg" alt=""><span>VELVET OUD · 50 ML</span></div></div><small>Paper label on clear glass</small></div>
+    <div class="tile stage"><div class="bottle clear" style="background-color:rgba(205,192,184,.6)"><div class="etch"><img src="svg/aroma-affaire-mark-white.svg" alt=""></div></div><small>Etched or white print on glass</small></div>
+    <div class="tile stage"><div class="bottle red"><div class="etch foil"><img src="svg/aroma-affaire-mark-blush.svg" alt=""></div></div><small>Blush foil on velvet glass</small></div>
+  </div>
+
+  <h2>Cap, box, seal</h2>
+  <div class="grid g3">
+    <div class="tile stage"><div class="cap"><img src="svg/aroma-affaire-mark-solid-blush.svg" alt=""></div><small>Cap top · solid mark</small></div>
+    <div class="tile stage" style="min-height:400px"><div class="boxes"><div class="box v"><img class="stack" src="svg/aroma-affaire-stacked-blush.svg" alt=""><span class="base" style="color:var(--blush)">EAU DE PARFUM · 50 ML</span></div><div class="side"><img src="svg/aroma-affaire-wordmark-blush.svg" alt=""></div></div><small>Box front and side</small></div>
+    <div class="tile stage"><div class="sticker"><img src="svg/aroma-affaire-seal-blush.svg" alt=""></div><small>Closing seal sticker</small></div>
+  </div>
+
+  <div class="grid g2" style="margin-top:16px">
+    <div class="tile stage" style="min-height:340px"><div class="boxes"><div class="box c"><img class="stack" src="svg/aroma-affaire-stacked-velvet.svg" alt=""><span class="base" style="color:var(--velvet)">EAU DE PARFUM · 100 ML</span></div><div class="side" style="background:linear-gradient(90deg,#e7dfd8,#efe8e2)"><img src="svg/aroma-affaire-wordmark-velvet.svg" alt=""></div></div><small>Cream box alternative</small></div>
+    <div class="tile" style="min-height:340px"><svg class="tissue" aria-hidden="true"><defs><pattern id="tp" width="60" height="70" patternUnits="userSpaceOnUse"><image href="svg/aroma-affaire-mark-velvet.svg" x="19" y="18" width="22" height="29"/><image href="svg/aroma-affaire-mark-velvet.svg" x="49" y="53" width="22" height="29"/><image href="svg/aroma-affaire-mark-velvet.svg" x="-11" y="53" width="22" height="29"/></pattern></defs><rect width="100%" height="100%" fill="url(#tp)"/></svg><div class="tissue-fade"></div><div class="tissue-card"><img src="svg/aroma-affaire-wordmark-velvet.svg" alt=""></div><small style="z-index:1">Tissue paper and gift card</small></div>
+  </div>
+
+  <h2>Small sizes</h2>
+  <div class="grid g2">
+    <div class="tile white" style="min-height:220px"><div class="tab"><span class="t"><img src="favicon/icon-32.png" alt="">Aroma Affaire</span><div class="bar"></div></div><small>Browser tab</small></div>
+    <div class="tile white" style="min-height:220px">
+      <div class="sizes">
+        <figure><img src="svg/aroma-affaire-mark-solid-velvet.svg" style="height:16px"><figcaption>16 px</figcaption></figure>
+        <figure><img src="svg/aroma-affaire-mark-solid-velvet.svg" style="height:24px"><figcaption>24 px</figcaption></figure>
+        <figure><img src="svg/aroma-affaire-mark-velvet.svg" style="height:32px"><figcaption>32 px line</figcaption></figure>
+        <figure><img src="svg/aroma-affaire-mark-velvet.svg" style="height:64px"><figcaption>64 px</figcaption></figure>
+        <figure><img src="svg/aroma-affaire-wordmark-ink.svg" style="height:14px"><figcaption>wordmark 14 px</figcaption></figure>
+      </div>
+      <small>Below 32 px use the solid mark</small>
+    </div>
+  </div>
+
+  <h2>All lockups</h2>
+  <div class="grid g4">
+    <div class="tile cream" style="min-height:220px"><img src="svg/aroma-affaire-mark-velvet.svg" style="height:120px"><small>mark</small></div>
+    <div class="tile cream" style="min-height:220px"><img src="svg/aroma-affaire-mark-solid-velvet.svg" style="height:120px"><small>mark-solid</small></div>
+    <div class="tile cream" style="min-height:220px"><img src="svg/aroma-affaire-wordmark-velvet.svg" style="width:85%"><small>wordmark</small></div>
+    <div class="tile cream" style="min-height:220px"><img src="svg/aroma-affaire-seal-velvet.svg" style="height:150px"><small>seal</small></div>
+  </div>
+</main>
+</body>
+</html>
