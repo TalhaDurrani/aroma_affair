@@ -21,7 +21,13 @@ Built with Next.js 15 (App Router), React 19, Tailwind CSS and Supabase (Postgre
    SUPABASE_SERVICE_ROLE_KEY=<service role key>
    ```
 
-3. Apply the database migrations in `supabase/migrations/`, oldest first, in the Supabase SQL editor.
+3. Apply the database migrations in `supabase/migrations/`, oldest first, in the Supabase SQL editor:
+
+   1. `20260616_atomic_orders_and_indexes.sql`
+   2. `20261209_secure_orders_and_rls.sql`
+   3. `20261210_settings_coupons_stock.sql`
+
+   Then open Admin > Fees & Coupons and check the delivery and gift-wrap fees.
 
 4. Make your account an admin:
 
@@ -46,6 +52,9 @@ Built with Next.js 15 (App Router), React 19, Tailwind CSS and Supabase (Postgre
 | `src/app/api/` | API routes |
 | `src/lib/supabase/` | Supabase clients and queries |
 | `supabase/migrations/` | Database functions, row-level security, settings |
+| `scripts/add-admin.mjs` | Grants admin to a user (needs the service-role key) |
+| `docs/blueprint.md` | Original product and style brief |
+| `docs/spec/` | Requirements, design and task plan for the full app |
 
 ## Prices and fees
 
@@ -73,3 +82,14 @@ The order total is always calculated by the database function `create_order_with
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript |
 | `npm run admin:add` | Grant admin to an existing user |
+
+## Status
+
+Working: storefront, cart, guest checkout (cash on delivery), order tracking, admin dashboard, product and order management, store fees and coupons.
+
+Not built yet (see `docs/spec/tasks.md`; its checkboxes predate this work):
+
+- Customer accounts: sign-up, sign-in, profile, saved addresses, order history
+- Wishlist screens (queries exist in `src/lib/supabase/queries/wishlist.ts`)
+- Product reviews and admin review moderation
+- Automated tests
