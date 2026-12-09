@@ -24,10 +24,12 @@ import Link from 'next/link';
 import { formatPKR } from '@/lib/utils';
 import { computeTotals } from '@/lib/pricing';
 import { useStoreSettings } from '@/hooks/use-store-settings';
+import { useCartSync } from '@/hooks/use-cart-sync';
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { cart, total, clearCart, isLoaded } = useCart();
+  const { cart, total, clearCart, syncWithProducts, isLoaded } = useCart();
+  useCartSync(syncWithProducts, isLoaded);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [placedOrderId, setPlacedOrderId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);

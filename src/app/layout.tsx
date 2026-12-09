@@ -1,7 +1,22 @@
 
 import type {Metadata} from 'next';
 import './globals.css';
+import { Playfair_Display, PT_Sans } from 'next/font/google';
 import { Toaster } from "@/components/ui/toaster";
+
+// Self-hosted at build time: no request to Google from visitors' browsers.
+const headline = Playfair_Display({
+  subsets: ['latin'],
+  weight: ['400', '600', '700', '800'],
+  variable: '--font-headline',
+  display: 'swap',
+});
+const body = PT_Sans({
+  subsets: ['latin'],
+  weight: ['400', '700'],
+  variable: '--font-body',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: 'Aroma Affaires Atelier | Luxury Fragrances',
@@ -19,12 +34,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;800&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet" />
-      </head>
+    <html lang="en" className={`dark ${headline.variable} ${body.variable}`}>
       <body className="font-body antialiased min-h-screen flex flex-col">
         {children}
         <Toaster />

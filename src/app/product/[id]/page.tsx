@@ -15,35 +15,19 @@ import { Product } from '@/lib/types';
 import { formatPKR } from '@/lib/utils';
 import { buyableVariants } from '@/lib/pricing';
 
+// First size the customer can actually buy (live and in stock).
+const pickDefaultVariant = (p: Product) => buyableVariants(p.variants)[0]?.id ?? '';
+
 export default function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const [product, setProduct] = useState<Product | null>(null);
   const [selectedVariantId, setSelectedVariantId] = useState('');
   const [loading, setLoading] = useState(true);
+  const [imageIndex, setImageIndex] = useState(0);
   const { addItem } = useCart();
 
-  // First size the customer can actually buy (live and in stock).
-  const pickDefaultVariant = (p: Product) => buyableVariants(p.variants)[0]?.id ?? '';
-
   useEffect(() => {
-    // 1. Try to find the product in the local products cache first for instant paint
-    const cachedData = localStorage.getItem('aroma-products-cache');
-    let found = null;
-    if (cachedData) {
-      try {
-        const cachedProducts = JSON.parse(cachedData) as Product[];
-        found = cachedProducts.find((p) => p.id === id) || null;
-        if (found) {
-          setProduct(found);
-          setSelectedVariantId(pickDefaultVariant(found));
-          setLoading(false);
-        }
-      } catch (e) {
-        console.error(e);
-      }
-    }
-
-    // 2. Fetch fresh data from DB (API endpoint)
+    // Always live data: hidden products and old prices must not show.
     fetch(`/api/products/${id}`)
       .then((res) => {
         if (!res.ok) throw new Error('Not found');
@@ -58,7 +42,6 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
       })
       .catch((err) => {
         console.error(err);
-        // The cached copy may be stale (e.g. the product was hidden).
         setProduct(null);
       })
       .finally(() => setLoading(false));
@@ -122,9 +105,9 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
           {/* Images */}
           <div className="space-y-4">
             <div className="relative aspect-square md:aspect-[4/5] overflow-hidden border bg-muted">
-              {product.images?.[0] && (
+              {product.images?.[imageIndex] && (
                 <Image
-                  src={product.images[0]}
+                  src={product.images[imageIndex]}
                   alt={product.name}
                   fill
                   className="object-cover"
@@ -132,10 +115,17 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
               )}
             </div>
             <div className="grid grid-cols-3 gap-4">
-              {product.images?.filter(Boolean).map((img, idx) => (
-                <div key={idx} className="relative aspect-square overflow-hidden border cursor-pointer hover:border-primary">
-                  <Image src={img} alt={`${product.name} view ${idx}`} fill className="object-cover" />
-                </div>
+              {product.images.length > 1 && product.images.map((img, idx) => (
+                <button
+                  type="button"
+                  key={idx}
+                  onClick={() => setImageIndex(idx)}
+                  aria-label={`Show image ${idx + 1} of ${product.name}`}
+                  aria-pressed={idx === imageIndex}
+                  className={`relative aspect-square overflow-hidden border hover:border-primary ${idx === imageIndex ? 'border-primary' : ''}`}
+                >
+                  <Image src={img} alt="" fill className="object-cover" />
+                </button>
               ))}
             </div>
           </div>

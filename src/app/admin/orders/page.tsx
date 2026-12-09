@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -11,6 +11,8 @@ import { Order, OrderStatus } from '@/lib/types';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { OrderTotals } from '@/components/order/OrderTotals';
 import { formatPKR } from '@/lib/utils';
+
+const PAGE_SIZE = 25;
 
 const statusList: OrderStatus[] = ['pending', 'confirmed_via_call', 'shipped', 'delivered', 'returned', 'cancelled'];
 
@@ -35,10 +37,10 @@ export default function AdminOrdersPage() {
   const [detailModalOpen, setDetailModalOpen] = useState(false);
   const [updatingStatusId, setUpdatingStatusId] = useState<string | null>(null);
 
-  const fetchOrders = () => {
+  const fetchOrders = useCallback(() => {
     setLoading(true);
     const filterQuery = statusFilter !== 'All' ? `&status=${statusFilter}` : '';
-    fetch(`/api/orders?page=${page}&pageSize=15${filterQuery}`)
+    fetch(`/api/orders?page=${page}&pageSize=${PAGE_SIZE}${filterQuery}`)
       .then(res => res.json())
       .then(data => {
         if (data && Array.isArray(data.orders)) {
@@ -48,11 +50,11 @@ export default function AdminOrdersPage() {
       })
       .catch(err => toast({ title: 'Error', description: 'Failed to fetch orders' }))
       .finally(() => setLoading(false));
-  };
+  }, [page, statusFilter]);
 
   useEffect(() => {
     fetchOrders();
-  }, [page, statusFilter]);
+  }, [fetchOrders]);
 
   const handleUpdateStatus = async (orderId: string, newStatus: OrderStatus) => {
     setUpdatingStatusId(orderId);
@@ -101,7 +103,7 @@ export default function AdminOrdersPage() {
       <header className="h-20 border-b flex items-center px-8 bg-card justify-between">
         <div className="flex items-center gap-4">
           <Link href="/admin">
-            <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground">
+            <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground" aria-label="Back to dashboard">
               <ArrowLeft className="w-5 h-5" />
             </Button>
           </Link>
@@ -205,7 +207,7 @@ export default function AdminOrdersPage() {
         )}
 
         {/* Pagination buttons */}
-        {!loading && totalCount > 15 && (
+        {!loading && totalCount > PAGE_SIZE && (
           <div className="flex justify-between items-center pt-4">
             <Button
               disabled={page <= 1}
@@ -216,7 +218,7 @@ export default function AdminOrdersPage() {
             </Button>
             <span className="text-xs uppercase font-bold text-muted-foreground tracking-widest">Page {page}</span>
             <Button
-              disabled={page * 15 >= totalCount}
+              disabled={page * PAGE_SIZE >= totalCount}
               onClick={() => setPage(page + 1)}
               className="rounded-none uppercase tracking-widest font-bold text-xs"
             >
@@ -280,7 +282,7 @@ export default function AdminOrdersPage() {
                       <Gift className="w-4 h-4" /> Luxury Gift Wrapping Requested
                     </p>
                     {selectedOrder.giftMessage && (
-                      <p className="italic text-muted-foreground">" {selectedOrder.giftMessage} "</p>
+                      <p className="italic text-muted-foreground">&quot; {selectedOrder.giftMessage} &quot;</p>
                     )}
                   </div>
                 )}

@@ -26,7 +26,7 @@ export default function AboutPage() {
             A Century of <br /> <span className="luxury-text-gradient italic font-normal">Olfactory Art</span>
           </h1>
           <p className="text-xl md:text-2xl text-muted-foreground max-w-2xl leading-relaxed italic">
-            "We do not simply make perfumes. We bottle moments that refused to fade into time."
+            &quot;We do not simply make perfumes. We bottle moments that refused to fade into time.&quot;
           </p>
         </div>
       </header>
@@ -60,7 +60,7 @@ export default function AboutPage() {
                <div className="space-y-4">
                   <Award className="w-6 h-6 text-primary" />
                   <h4 className="font-bold uppercase tracking-widest text-xs">Global Recognition</h4>
-                  <p className="text-sm text-muted-foreground">Awarded the 'Entreprise du Patrimoine Vivant' for exceptional artisan skill.</p>
+                  <p className="text-sm text-muted-foreground">Awarded the &apos;Entreprise du Patrimoine Vivant&apos; for exceptional artisan skill.</p>
                </div>
             </div>
           </div>
@@ -104,7 +104,7 @@ export default function AboutPage() {
             <div className="p-8 border border-primary/10 bg-background space-y-6 group hover:border-primary transition-colors duration-700">
                <Droplet className="w-10 h-10 text-primary" />
                <h4 className="text-xl font-headline font-bold">Infinite Concentration</h4>
-               <p className="text-sm text-muted-foreground leading-relaxed">Our fragrances are 'Extrait de Parfum'—the highest concentration possible, ensuring a sillage that lasts through the day and night.</p>
+               <p className="text-sm text-muted-foreground leading-relaxed">Our fragrances are &apos;Extrait de Parfum&apos;—the highest concentration possible, ensuring a sillage that lasts through the day and night.</p>
             </div>
             <div className="p-8 border border-primary/10 bg-background space-y-6 group hover:border-primary transition-colors duration-700">
                <Award className="w-10 h-10 text-primary" />

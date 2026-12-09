@@ -34,7 +34,7 @@ export async function GET(request: Request) {
     const page = Math.max(1, Number(searchParams.get('page') || '1'));
     const pageSize = Math.min(
       100,
-      Math.max(1, Number(searchParams.get('pageSize') || '20'))
+      Math.max(1, Number(searchParams.get('pageSize') || '25'))
     );
 
     const result = await getOrdersAdmin(supabase, { status, page, pageSize });

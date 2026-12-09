@@ -15,28 +15,24 @@ export default function ShopPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [filter, setFilter] = useState<Category | 'All'>('All');
   const [sortBy, setSortBy] = useState('newest');
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
 
   useEffect(() => {
-    // 1. Try to load cached products from localStorage first
-    const cached = localStorage.getItem('aroma-products-cache');
-    if (cached) {
-      try {
-        setProducts(JSON.parse(cached));
-      } catch (e) {
-        console.error(e);
-      }
-    }
-
-    // 2. Fetch fresh products from DB in background
+    // Always fetch live data: a cached copy could show hidden products or old prices.
+    localStorage.removeItem('aroma-products-cache');
     fetch('/api/products')
-      .then((res) => res.json())
-      .then((data) => {
-        if (Array.isArray(data)) {
-          setProducts(data);
-          localStorage.setItem('aroma-products-cache', JSON.stringify(data));
-        }
+      .then((res) => {
+        if (!res.ok) throw new Error('products');
+        return res.json();
       })
-      .catch((err) => console.error('Error fetching products:', err));
+      .then((data) => {
+        setProducts(Array.isArray(data) ? data : []);
+        setStatus('ready');
+      })
+      .catch((err) => {
+        console.error('Error fetching products:', err);
+        setStatus('error');
+      });
   }, []);
 
   const filteredProducts = products
@@ -97,6 +93,17 @@ export default function ShopPage() {
           </div>
         </div>
 
+        {status === 'loading' && (
+          <p className="text-center text-muted-foreground uppercase tracking-widest text-xs py-20">Loading the collection…</p>
+        )}
+        {status === 'error' && (
+          <p className="text-center text-destructive text-sm py-20">
+            We couldn&apos;t load the collection. Please refresh the page.
+          </p>
+        )}
+        {status === 'ready' && filteredProducts.length === 0 && (
+          <p className="text-center text-muted-foreground text-sm py-20">No fragrances in this category yet.</p>
+        )}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-20">
           {filteredProducts.map((product) => (
             <Link key={product.id} href={`/product/${product.id}`} className="group space-y-6">

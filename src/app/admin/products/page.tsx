@@ -195,7 +195,7 @@ export default function AdminProductsPage() {
       <header className="h-20 border-b flex items-center px-8 bg-card justify-between">
         <div className="flex items-center gap-4">
           <Link href="/admin">
-            <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground">
+            <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground" aria-label="Back to dashboard">
               <ArrowLeft className="w-5 h-5" />
             </Button>
           </Link>
@@ -324,7 +324,7 @@ export default function AdminProductsPage() {
                   {images.map((img, idx) => (
                     <div key={idx} className="flex gap-2">
                       <Input value={img} onChange={e => updateArrayField(idx, e.target.value, setImages, images)} className="rounded-none h-9 flex-1 text-xs" placeholder="URL Address" />
-                      <Button type="button" variant="ghost" onClick={() => removeArrayField(idx, setImages, images)} className="h-9 px-3 border border-destructive/20 text-destructive">
+                      <Button type="button" variant="ghost" aria-label="Remove image" onClick={() => removeArrayField(idx, setImages, images)} className="h-9 px-3 border border-destructive/20 text-destructive">
                         <Trash2 className="w-3.5 h-3.5" />
                       </Button>
                     </div>
@@ -346,7 +346,7 @@ export default function AdminProductsPage() {
                 {topNotes.map((n, idx) => (
                   <div key={idx} className="flex gap-1">
                     <Input value={n} onChange={e => updateArrayField(idx, e.target.value, setTopNotes, topNotes)} className="rounded-none h-8 text-xs" />
-                    <Button type="button" variant="ghost" onClick={() => removeArrayField(idx, setTopNotes, topNotes)} className="h-8 px-2">x</Button>
+                    <Button type="button" variant="ghost" onClick={() => removeArrayField(idx, setTopNotes, topNotes)} className="h-8 px-2" aria-label="Remove note">x</Button>
                   </div>
                 ))}
                 <Button type="button" variant="ghost" onClick={() => addArrayField(setTopNotes, topNotes)} className="text-[8px] uppercase tracking-widest font-bold">+ Top Note</Button>
@@ -356,7 +356,7 @@ export default function AdminProductsPage() {
                 {middleNotes.map((n, idx) => (
                   <div key={idx} className="flex gap-1">
                     <Input value={n} onChange={e => updateArrayField(idx, e.target.value, setMiddleNotes, middleNotes)} className="rounded-none h-8 text-xs" />
-                    <Button type="button" variant="ghost" onClick={() => removeArrayField(idx, setMiddleNotes, middleNotes)} className="h-8 px-2">x</Button>
+                    <Button type="button" variant="ghost" onClick={() => removeArrayField(idx, setMiddleNotes, middleNotes)} className="h-8 px-2" aria-label="Remove note">x</Button>
                   </div>
                 ))}
                 <Button type="button" variant="ghost" onClick={() => addArrayField(setMiddleNotes, middleNotes)} className="text-[8px] uppercase tracking-widest font-bold">+ Mid Note</Button>
@@ -366,7 +366,7 @@ export default function AdminProductsPage() {
                 {baseNotes.map((n, idx) => (
                   <div key={idx} className="flex gap-1">
                     <Input value={n} onChange={e => updateArrayField(idx, e.target.value, setBaseNotes, baseNotes)} className="rounded-none h-8 text-xs" />
-                    <Button type="button" variant="ghost" onClick={() => removeArrayField(idx, setBaseNotes, baseNotes)} className="h-8 px-2">x</Button>
+                    <Button type="button" variant="ghost" onClick={() => removeArrayField(idx, setBaseNotes, baseNotes)} className="h-8 px-2" aria-label="Remove note">x</Button>
                   </div>
                 ))}
                 <Button type="button" variant="ghost" onClick={() => addArrayField(setBaseNotes, baseNotes)} className="text-[8px] uppercase tracking-widest font-bold">+ Base Note</Button>

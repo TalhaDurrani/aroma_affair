@@ -76,7 +76,7 @@ export default async function HomePage() {
             </div>
             <div className="flex flex-col items-center gap-2">
               <Award className="w-5 h-5 text-primary" />
-              <span className="text-[10px] font-bold uppercase tracking-widest">Fragrance of Year '24</span>
+              <span className="text-[10px] font-bold uppercase tracking-widest">Fragrance of Year &apos;24</span>
             </div>
           </div>
         </div>
@@ -91,7 +91,7 @@ export default async function HomePage() {
               <span className="text-[10px] font-bold tracking-ultra uppercase text-primary">Curated Series</span>
             </div>
             <h3 className="text-5xl md:text-7xl font-headline font-bold mb-8 leading-tight">The Art of <br /> Olfactory Selection</h3>
-            <p className="text-muted-foreground text-lg italic">Distilled from the world's rarest resins and absolutes.</p>
+            <p className="text-muted-foreground text-lg italic">Distilled from the world&apos;s rarest resins and absolutes.</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-4 items-start">
@@ -202,7 +202,7 @@ export default async function HomePage() {
                  </div>
               </div>
               <p className="text-muted-foreground text-lg max-w-2xl mx-auto italic">
-                "Fragrance is the most intense form of memory. Our concierge service helps you architect the legacy you leave in every room you enter."
+                &quot;Fragrance is the most intense form of memory. Our concierge service helps you architect the legacy you leave in every room you enter.&quot;
               </p>
            </div>
         </div>
@@ -214,17 +214,17 @@ export default async function HomePage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-16">
             <div className="space-y-6">
                <Quote className="w-8 h-8 text-primary/40" />
-               <p className="font-headline text-2xl font-bold leading-snug text-foreground/80">"The Oud Imperial is not just a scent; it is a coronation. Truly the gold standard of modern perfumery."</p>
+               <p className="font-headline text-2xl font-bold leading-snug text-foreground/80">&quot;The Oud Imperial is not just a scent; it is a coronation. Truly the gold standard of modern perfumery.&quot;</p>
                <p className="text-[10px] uppercase tracking-ultra font-bold text-primary">— Vogue Paris</p>
             </div>
             <div className="space-y-6">
                <Quote className="w-8 h-8 text-primary/40" />
-               <p className="font-headline text-2xl font-bold leading-snug text-foreground/80">"Atelier Aroma manages to capture the fleeting beauty of a Mediterranean dawn in Coastal Breeze."</p>
+               <p className="font-headline text-2xl font-bold leading-snug text-foreground/80">&quot;Atelier Aroma manages to capture the fleeting beauty of a Mediterranean dawn in Coastal Breeze.&quot;</p>
                <p className="text-[10px] uppercase tracking-ultra font-bold text-primary">— The New York Times</p>
             </div>
             <div className="space-y-6">
                <Quote className="w-8 h-8 text-primary/40" />
-               <p className="font-headline text-2xl font-bold leading-snug text-foreground/80">"A century of expertise distilled into vessels that are themselves works of art. Exceptional."</p>
+               <p className="font-headline text-2xl font-bold leading-snug text-foreground/80">&quot;A century of expertise distilled into vessels that are themselves works of art. Exceptional.&quot;</p>
                <p className="text-[10px] uppercase tracking-ultra font-bold text-primary">— Architectural Digest</p>
             </div>
           </div>

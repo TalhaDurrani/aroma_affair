@@ -11,10 +11,12 @@ import { Separator } from '@/components/ui/separator';
 import { formatPKR } from '@/lib/utils';
 import { computeTotals } from '@/lib/pricing';
 import { useStoreSettings } from '@/hooks/use-store-settings';
+import { useCartSync } from '@/hooks/use-cart-sync';
 
 export default function CartPage() {
-  const { cart, removeItem, updateQuantity, total, isLoaded } = useCart();
+  const { cart, removeItem, updateQuantity, syncWithProducts, total, isLoaded } = useCart();
   const { settings } = useStoreSettings();
+  useCartSync(syncWithProducts, isLoaded);
 
   if (!isLoaded) return null;
 
@@ -39,7 +41,7 @@ export default function CartPage() {
               {cart.map((item) => (
                 <div key={item.id} className="flex gap-6 border-b pb-8">
                   <div className="relative w-24 h-32 flex-shrink-0 bg-muted border">
-                    <Image src={item.image} alt={item.name} fill className="object-cover" />
+                    {item.image && <Image src={item.image} alt={item.name} fill className="object-cover" />}
                   </div>
                   <div className="flex-grow flex flex-col justify-between">
                     <div className="flex justify-between items-start">
@@ -56,6 +58,7 @@ export default function CartPage() {
                           variant="ghost" 
                           size="icon" 
                           className="rounded-none"
+                          aria-label="Remove one"
                           onClick={() => updateQuantity(item.id, -1)}
                         >
                           <Minus className="w-3 h-3" />
@@ -72,7 +75,7 @@ export default function CartPage() {
                           <Plus className="w-3 h-3" />
                         </Button>
                       </div>
-                      <Button variant="ghost" size="icon" onClick={() => removeItem(item.id)} className="text-destructive">
+                      <Button variant="ghost" size="icon" onClick={() => removeItem(item.id)} className="text-destructive" aria-label={`Remove ${item.name} from bag`}>
                         <Trash2 className="w-4 h-4" />
                       </Button>
                     </div>

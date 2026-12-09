@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { ALLOWED_IMAGE_HOSTS, isAllowedImageUrl } from '@/lib/image-hosts';
 
 const CATEGORIES = ['Men', 'Women', 'Unisex'];
 const CONCENTRATIONS = ['EDP', 'EDT', 'Parfum'];
@@ -20,8 +21,10 @@ export function parseProductInput(body: any):
     return { error: 'Choose a valid concentration.' };
   }
   const images = strings(body?.images);
-  if (images.some((u) => !/^https:\/\//i.test(u))) {
-    return { error: 'Image links must start with https://' };
+  if (images.some((u) => !isAllowedImageUrl(u))) {
+    return {
+      error: `Image links must be https:// links on one of: ${ALLOWED_IMAGE_HOSTS.join(', ')}. Upload images to Supabase Storage and paste their public link.`,
+    };
   }
   if (!Array.isArray(body?.variants) || body.variants.length === 0) {
     return { error: 'Add at least one size.' };

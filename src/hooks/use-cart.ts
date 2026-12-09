@@ -114,8 +114,34 @@ export function useCart() {
 
   const clearCart = () => saveCart([]);
 
+  /**
+   * Bring the bag in line with live product data: update prices and stock,
+   * cap quantities, and drop sizes that are hidden or sold out.
+   * Returns the names of items that were removed or reduced.
+   */
+  const syncWithProducts = (products: Product[]): string[] => {
+    const variants = new Map<string, { product: Product; variant: ProductVariant }>();
+    for (const product of products) {
+      for (const variant of product.variants) variants.set(variant.id, { product, variant });
+    }
+    const changed: string[] = [];
+    const next: CartItem[] = [];
+    for (const item of readCart()) {
+      const live = variants.get(item.variantId);
+      if (!live || !live.variant.is_active || live.variant.stock <= 0) {
+        changed.push(`${item.name} (${item.size})`);
+        continue;
+      }
+      const quantity = Math.min(item.quantity, live.variant.stock);
+      if (quantity < item.quantity) changed.push(`${item.name} (${item.size})`);
+      next.push({ ...item, price: live.variant.price, stock: live.variant.stock, quantity });
+    }
+    saveCart(next);
+    return changed;
+  };
+
   const total = cart.reduce((acc, item) => acc + item.price * item.quantity, 0);
   const itemsCount = cart.reduce((acc, item) => acc + item.quantity, 0);
 
-  return { cart, addItem, removeItem, updateQuantity, clearCart, total, itemsCount, isLoaded };
+  return { cart, addItem, removeItem, updateQuantity, clearCart, syncWithProducts, total, itemsCount, isLoaded };
 }
