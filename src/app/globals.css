@@ -118,6 +118,20 @@
     border: 1px solid hsl(0 0% 100% / 0.8);
     box-shadow: 0 10px 30px -12px hsl(var(--ink) / 0.18);
   }
+  /* Frosted dropdown panel (GlassSelect and ui/select) */
+  .glass-menu {
+    background: hsl(0 0% 100% / 0.68);
+    -webkit-backdrop-filter: blur(24px) saturate(170%);
+    backdrop-filter: blur(24px) saturate(170%);
+    border: 1px solid hsl(0 0% 100% / 0.75);
+    box-shadow:
+      inset 0 1px 0 hsl(0 0% 100% / 0.9),
+      0 24px 50px -18px hsl(var(--velvet-deep) / 0.35),
+      0 6px 16px -8px hsl(var(--ink) / 0.12);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass-menu { background: hsl(0 0% 100% / 0.97); }
+  }
   .velvet-bg {
     background:
       radial-gradient(120% 80% at 15% 0%, hsl(var(--velvet) / 0.9), transparent 60%),

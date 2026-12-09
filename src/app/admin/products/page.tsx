@@ -15,6 +15,7 @@ import { Product, ProductVariant } from '@/lib/types';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { formatPKR } from '@/lib/utils';
 import { priceRange } from '@/lib/pricing';
+import { GlassSelect } from '@/components/ui/glass-select';
 
 // Price and stock are typed by the admin; nothing is pre-filled.
 type VariantForm = { id?: string; size: string; price: string; stock: string; sku: string; is_active: boolean };
@@ -300,23 +301,35 @@ export default function AdminProductsPage() {
                 <Input required value={name} onChange={e => setName(e.target.value)} className="rounded-none h-11" />
               </div>
               <div className="space-y-2">
-                <Label className="text-[10px] uppercase font-bold tracking-widest">Category</Label>
-                <select value={category} onChange={e => setCategory(e.target.value as any)} className="w-full bg-background border h-11 px-3 text-sm rounded-none focus:outline-none focus:ring-1 focus:ring-primary">
-                  <option value="Men">Men</option>
-                  <option value="Women">Women</option>
-                  <option value="Unisex">Unisex</option>
-                </select>
+                <Label htmlFor="product-category" className="text-[10px] uppercase font-bold tracking-widest">Category</Label>
+                <GlassSelect
+                  id="product-category"
+                  value={category}
+                  onValueChange={setCategory}
+                  className="h-11 text-sm"
+                  options={[
+                    { value: 'Women', label: 'Women', hint: 'Shown as Pour Femme' },
+                    { value: 'Men', label: 'Men', hint: 'Shown as Pour Homme' },
+                    { value: 'Unisex', label: 'Unisex', hint: 'Shown as Shared' },
+                  ]}
+                />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label className="text-[10px] uppercase font-bold tracking-widest">Concentration</Label>
-                <select value={concentration} onChange={e => setConcentration(e.target.value as any)} className="w-full bg-background border h-11 px-3 text-sm rounded-none focus:outline-none focus:ring-1 focus:ring-primary">
-                  <option value="EDP">EDP (Eau de Parfum)</option>
-                  <option value="EDT">EDT (Eau de Toilette)</option>
-                  <option value="Parfum">Parfum</option>
-                </select>
+                <Label htmlFor="product-concentration" className="text-[10px] uppercase font-bold tracking-widest">Concentration</Label>
+                <GlassSelect
+                  id="product-concentration"
+                  value={concentration}
+                  onValueChange={setConcentration}
+                  className="h-11 text-sm"
+                  options={[
+                    { value: 'EDP', label: 'EDP', hint: 'Eau de Parfum' },
+                    { value: 'EDT', label: 'EDT', hint: 'Eau de Toilette' },
+                    { value: 'Parfum', label: 'Parfum', hint: 'Extrait' },
+                  ]}
+                />
               </div>
               <div className="space-y-2">
                 <Label className="text-[10px] uppercase font-bold tracking-widest">Images (URLs)</Label>

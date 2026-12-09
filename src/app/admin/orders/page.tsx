@@ -11,10 +11,20 @@ import { Order, OrderStatus } from '@/lib/types';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { OrderTotals } from '@/components/order/OrderTotals';
 import { formatPKR } from '@/lib/utils';
+import { GlassSelect, type GlassOption } from '@/components/ui/glass-select';
 
 const PAGE_SIZE = 25;
 
 const statusList: OrderStatus[] = ['pending', 'confirmed_via_call', 'shipped', 'delivered', 'returned', 'cancelled'];
+
+const STATUS_OPTIONS: GlassOption<OrderStatus>[] = [
+  { value: 'pending', label: 'Pending', dot: 'bg-amber-500' },
+  { value: 'confirmed_via_call', label: 'Confirmed', dot: 'bg-sky-500' },
+  { value: 'shipped', label: 'Shipped', dot: 'bg-violet-500' },
+  { value: 'delivered', label: 'Delivered', dot: 'bg-emerald-500' },
+  { value: 'returned', label: 'Returned', dot: 'bg-orange-500' },
+  { value: 'cancelled', label: 'Cancelled', dot: 'bg-rose' },
+];
 
 const statusColors = {
   pending: 'bg-yellow-500/20 text-yellow-500 border-yellow-500/30',
@@ -185,16 +195,16 @@ export default function AdminOrdersPage() {
                       </Badge>
                     </td>
                     <td className="p-4 text-right space-x-2">
-                      <select
+                      <GlassSelect
+                        variant="compact"
+                        ariaLabel={`Status for order ${order.id}`}
                         value={order.status}
                         disabled={updatingStatusId === order.id}
-                        onChange={e => handleUpdateStatus(order.id, e.target.value as OrderStatus)}
-                        className="bg-background border border-primary/20 text-xs px-2 py-1 focus:outline-none focus:ring-1 focus:ring-primary h-8 mr-2 rounded-none"
-                      >
-                        {statusList.map(st => (
-                          <option key={st} value={st}>{st === 'confirmed_via_call' ? 'confirmed' : st}</option>
-                        ))}
-                      </select>
+                        onValueChange={(st) => handleUpdateStatus(order.id, st)}
+                        options={STATUS_OPTIONS}
+                        align="end"
+                        className="w-[9.5rem] mr-2 align-middle"
+                      />
                       <Button onClick={() => handleViewDetails(order)} size="sm" variant="outline" className="rounded-none text-xs uppercase tracking-widest font-bold h-8 border-primary/20 hover:bg-primary/10">
                         Details
                       </Button>

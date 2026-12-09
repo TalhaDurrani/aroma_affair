@@ -10,6 +10,7 @@ import type { Category, Product } from '@/lib/types';
 import { priceRange } from '@/lib/pricing';
 import { FAMILIES, FAMILY_LABEL, isCategory } from '@/lib/families';
 import { cn } from '@/lib/utils';
+import { GlassSelect } from '@/components/ui/glass-select';
 
 type Sort = 'newest' | 'price-low' | 'price-high';
 const SORT_LABEL: Record<Sort, string> = {
@@ -150,19 +151,16 @@ function Shop() {
             ))}
           </div>
 
-          <label className="relative shrink-0 md:ml-auto">
-            <span className="sr-only">Sort by</span>
-            <ArrowDownUp className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-ink" />
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as Sort)}
-              className="chip appearance-none pl-10 pr-5 cursor-pointer outline-none"
-            >
-              {(Object.keys(SORT_LABEL) as Sort[]).map((s) => (
-                <option key={s} value={s}>{SORT_LABEL[s]}</option>
-              ))}
-            </select>
-          </label>
+          <GlassSelect
+            variant="chip"
+            icon={ArrowDownUp}
+            ariaLabel="Sort by"
+            value={sortBy}
+            onValueChange={setSortBy}
+            align="end"
+            className="shrink-0 md:ml-auto"
+            options={(Object.keys(SORT_LABEL) as Sort[]).map((s) => ({ value: s, label: SORT_LABEL[s] }))}
+          />
         </div>
 
         <div className="mt-8">
