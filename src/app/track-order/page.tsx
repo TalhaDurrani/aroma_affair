@@ -3,14 +3,12 @@
 import { useState, FormEvent } from 'react';
 import Link from 'next/link';
 import { Navbar } from '@/components/layout/Navbar';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Card, CardContent } from '@/components/ui/card';
-import { Separator } from '@/components/ui/separator';
+import Image from 'next/image';
+import { Footer } from '@/components/layout/Footer';
+import { BRAND_IMAGES } from '@/lib/brand-images';
+import { cn } from '@/lib/utils';
 import {
   Search,
-  Package,
   Loader2,
   CheckCircle2,
   Truck,
@@ -31,37 +29,37 @@ const STATUS_META: Record<
 > = {
   pending: {
     label: 'Pending',
-    tone: 'text-yellow-500 border-yellow-500/30 bg-yellow-500/5',
+    tone: 'bg-amber-50 text-amber-800',
     icon: Clock,
     description: 'We have received your order and will reach out to confirm shortly.',
   },
   confirmed_via_call: {
     label: 'Confirmed',
-    tone: 'text-blue-500 border-blue-500/30 bg-blue-500/5',
+    tone: 'bg-sky-50 text-sky-800',
     icon: PhoneCall,
     description: 'Your order has been confirmed and is being prepared.',
   },
   shipped: {
     label: 'Shipped',
-    tone: 'text-purple-500 border-purple-500/30 bg-purple-500/5',
+    tone: 'bg-violet-50 text-violet-800',
     icon: Truck,
     description: 'Your order is on its way to you.',
   },
   delivered: {
     label: 'Delivered',
-    tone: 'text-green-500 border-green-500/30 bg-green-500/5',
+    tone: 'bg-emerald-50 text-emerald-800',
     icon: CheckCircle2,
     description: 'Your order has been delivered. Thank you for choosing Aroma Affaire.',
   },
   returned: {
     label: 'Returned',
-    tone: 'text-orange-500 border-orange-500/30 bg-orange-500/5',
+    tone: 'bg-orange-50 text-orange-800',
     icon: RotateCcw,
     description: 'This order has been returned.',
   },
   cancelled: {
     label: 'Cancelled',
-    tone: 'text-red-500 border-red-500/30 bg-red-500/5',
+    tone: 'bg-blush text-velvet',
     icon: XCircle,
     description: 'This order was cancelled.',
   },
@@ -109,186 +107,158 @@ export default function TrackOrderPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="min-h-screen flex flex-col">
       <Navbar />
-      <main className="container mx-auto px-4 py-32 max-w-3xl flex-1">
-        <header className="text-center space-y-4 mb-12">
-          <div className="w-12 h-px bg-primary mx-auto" />
-          <p className="text-[10px] font-bold tracking-[0.5em] uppercase text-primary">
-            Order Tracking
-          </p>
-          <h1 className="text-4xl md:text-5xl font-headline font-bold tracking-tight">
-            Where Is My Order?
-          </h1>
-          <p className="text-sm text-muted-foreground max-w-md mx-auto leading-relaxed">
-            Enter the tracking ID you received at checkout. It begins with{' '}
-            <span className="font-mono text-primary">ORD-</span>.
-          </p>
-        </header>
+      <main className="px-3 md:px-6 flex-1">
+        <div className="mx-auto max-w-[1320px] pt-3 md:pt-5 pb-20 md:pb-28">
+          <section className="relative rounded-[32px] md:rounded-[40px] overflow-hidden velvet-bg isolate">
+            <Image src={BRAND_IMAGES.heroShadow} alt="" fill sizes="100vw" className="object-cover opacity-25 mix-blend-luminosity -z-10" aria-hidden="true" />
+            <div className="px-5 py-14 md:px-14 md:py-20 max-w-2xl mx-auto text-center text-white">
+              <p className="t-label text-rose">Order tracking</p>
+              <h1 className="t-display mt-4">
+                Where is my <span className="t-script text-rose text-[1.1em]">order?</span>
+              </h1>
+              <p className="mt-5 text-white/75 text-[1.05rem]">
+                Paste the tracking code you received at checkout. It starts with <span className="font-mono text-white">ORD-</span>.
+              </p>
 
-        <Card className="rounded-none border border-primary/10 bg-card">
-          <CardContent className="p-8">
-            <form onSubmit={handleLookup} className="space-y-5">
-              <div className="space-y-2">
-                <Label
-                  htmlFor="trackingId"
-                  className="text-[10px] uppercase font-bold tracking-widest"
+              <form onSubmit={handleLookup} className="mt-8 glass rounded-full p-2 flex items-center gap-2">
+                <label htmlFor="trackingId" className="sr-only">Tracking code</label>
+                <Search className="w-5 h-5 ml-3 text-white/70 shrink-0" />
+                <input
+                  id="trackingId"
+                  value={trackingId}
+                  onChange={(e) => setTrackingId(e.target.value.toUpperCase())}
+                  placeholder="ORD-XXXXXXXXXX"
+                  autoComplete="off"
+                  spellCheck={false}
+                  autoFocus
+                  className="flex-1 min-w-0 bg-transparent outline-none text-white placeholder:text-white/45 font-mono uppercase tracking-wider text-base md:text-lg"
+                />
+                <button
+                  type="submit"
+                  disabled={loading || trackingId.trim().length === 0}
+                  className="btn-white h-12 px-6"
                 >
-                  Tracking ID
-                </Label>
-                <div className="flex gap-2">
-                  <Input
-                    id="trackingId"
-                    value={trackingId}
-                    onChange={(e) => setTrackingId(e.target.value.toUpperCase())}
-                    placeholder="ORD-XXXXXXXXX"
-                    autoComplete="off"
-                    spellCheck={false}
-                    autoFocus
-                    className="rounded-none h-12 font-mono uppercase tracking-wider"
-                  />
-                  <Button
-                    type="submit"
-                    disabled={loading || trackingId.trim().length === 0}
-                    className="h-12 rounded-none uppercase tracking-widest font-bold text-xs px-6"
-                  >
-                    {loading ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <>
-                        <Search className="w-4 h-4 mr-2" /> Track
-                      </>
-                    )}
-                  </Button>
+                  {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Track'}
+                </button>
+              </form>
+
+              {error && (
+                <p role="alert" className="mt-5 rounded-2xl bg-white/10 border border-white/15 px-5 py-3.5 text-sm text-white/90">
+                  {error}
+                </p>
+              )}
+            </div>
+          </section>
+
+          {order && <OrderStatusCard order={order} />}
+
+          {searched && !loading && !order && !error && (
+            <p className="mt-6 text-center text-ink-soft text-sm">Looking up your order&hellip;</p>
+          )}
+
+          {!order && (
+            <section aria-label="Where to find your code" className="mt-4 md:mt-6 grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-5">
+              {[
+                { n: '1', title: 'Find your code', body: 'It was shown when you placed your order, and on your receipt page.' },
+                { n: '2', title: 'Paste it above', body: 'Lower case and spaces are fine. The ORD- at the start is optional.' },
+                { n: '3', title: 'See where it is', body: 'Pending, confirmed, shipped or delivered, updated as we go.' },
+              ].map((s) => (
+                <div key={s.n} className="card-soft p-6 flex gap-4">
+                  <span className="w-10 h-10 rounded-full bg-blush text-velvet font-semibold flex items-center justify-center shrink-0">{s.n}</span>
+                  <div>
+                    <h2 className="font-semibold text-lg">{s.title}</h2>
+                    <p className="mt-1 text-ink-soft leading-relaxed text-[0.95rem]">{s.body}</p>
+                  </div>
                 </div>
-              </div>
-            </form>
-          </CardContent>
-        </Card>
-
-        {error && (
-          <div className="mt-6 p-4 border border-destructive/30 bg-destructive/5 text-sm text-destructive">
-            {error}
-          </div>
-        )}
-
-        {order && <OrderStatusCard order={order} />}
-
-        {searched && !loading && !order && !error && (
-          <div className="mt-6 p-4 text-center text-muted-foreground text-sm">
-            Looking up your order&hellip;
-          </div>
-        )}
+              ))}
+            </section>
+          )}
+        </div>
       </main>
+      <Footer />
     </div>
   );
 }
+
+const STEPS: OrderStatus[] = ['pending', 'confirmed_via_call', 'shipped', 'delivered'];
 
 function OrderStatusCard({ order }: { order: Order }) {
   const meta = STATUS_META[order.status] ?? STATUS_META.pending;
   const Icon = meta.icon;
   const items = order.items ?? [];
+  const stepIndex = STEPS.indexOf(order.status);
 
   return (
-    <Card className="rounded-none border border-primary/10 bg-card mt-8 animate-in fade-in slide-in-from-top-2 duration-500">
-      <CardContent className="p-8 space-y-8">
-        <div className="flex items-start justify-between gap-4">
-          <div className="space-y-1">
-            <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">
-              Tracking ID
-            </p>
-            <p className="font-mono text-lg tracking-wider">{order.id}</p>
+    <section className="mt-4 md:mt-6 grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-4 md:gap-6 items-start animate-in fade-in slide-in-from-bottom-2 duration-500">
+      <div className="card-soft p-6 md:p-8">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p className="text-sm text-ink-soft">Tracking code</p>
+            <p className="font-mono text-xl tracking-wider mt-1">{order.id}</p>
           </div>
-          <div
-            className={`flex items-center gap-2 px-4 py-2 border text-xs font-bold uppercase tracking-widest ${meta.tone}`}
-          >
-            <Icon className="w-4 h-4" />
+          <span className={cn('h-10 pl-2 pr-4 rounded-full flex items-center gap-2 font-semibold text-sm', meta.tone)}>
+            <span className="w-7 h-7 rounded-full bg-white flex items-center justify-center"><Icon className="w-4 h-4" /></span>
             {meta.label}
-          </div>
+          </span>
         </div>
 
-        <div className="p-4 bg-secondary/10 border border-primary/5 text-sm text-muted-foreground">
-          {meta.description}
-        </div>
+        <p className="mt-5 text-ink-soft leading-relaxed">{meta.description}</p>
 
-        <Separator />
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
-          <div className="space-y-1">
-            <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">
-              Customer
-            </p>
-            <p className="font-bold">{order.customerName}</p>
-            {order.city && (
-              <p className="text-muted-foreground">{order.city}</p>
-            )}
-          </div>
-          <div className="space-y-1">
-            <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">
-              Placed On
-            </p>
-            <p>
-              {order.createdAt
-                ? new Date(order.createdAt).toLocaleDateString('en-GB', {
-                    day: 'numeric',
-                    month: 'long',
-                    year: 'numeric',
-                  })
-                : '\u2014'}
-            </p>
-            <p className="text-muted-foreground">
-              Payment: <span className="font-bold">{order.payment_method}</span>
-            </p>
-          </div>
-        </div>
-
-        {items.length > 0 && (
-          <>
-            <Separator />
-            <div className="space-y-3">
-              <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">
-                Items
-              </p>
-              <div className="divide-y divide-primary/5">
-                {items.map((item) => (
-                  <div
-                    key={item.id}
-                    className="py-3 flex justify-between items-center text-sm"
-                  >
-                    <div className="flex items-center gap-3">
-                      <Package className="w-4 h-4 text-primary/60" />
-                      <div>
-                        <p className="font-bold">{item.name}</p>
-                        <p className="text-xs text-muted-foreground uppercase tracking-wider">
-                          {item.variantSize} &times; {item.quantity}
-                        </p>
-                      </div>
-                    </div>
-                    <p className="font-bold">
-                      {formatPKR(item.price_at_purchase * item.quantity)}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </>
+        {stepIndex >= 0 && (
+          <ol className="mt-8 grid grid-cols-4 gap-2" aria-label="Progress">
+            {STEPS.map((s, i) => (
+              <li key={s} className="space-y-2">
+                <div className={cn('h-1.5 rounded-full', i <= stepIndex ? 'bg-velvet' : 'bg-sand')} />
+                <p className={cn('text-xs md:text-sm', i <= stepIndex ? 'text-ink font-medium' : 'text-ink-soft')}>
+                  {STATUS_META[s].label}
+                </p>
+              </li>
+            ))}
+          </ol>
         )}
 
-        <Separator />
+        <dl className="mt-8 grid grid-cols-2 gap-3">
+          <div className="rounded-2xl bg-sand/70 px-4 py-3.5">
+            <dt className="text-sm text-ink-soft">Customer</dt>
+            <dd className="font-semibold mt-0.5">{order.customerName}</dd>
+            {order.city && <dd className="text-sm text-ink-soft">{order.city}</dd>}
+          </div>
+          <div className="rounded-2xl bg-sand/70 px-4 py-3.5">
+            <dt className="text-sm text-ink-soft">Placed on</dt>
+            <dd className="font-semibold mt-0.5">
+              {order.createdAt
+                ? new Date(order.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+                : '\u2014'}
+            </dd>
+            <dd className="text-sm text-ink-soft">Cash on delivery</dd>
+          </div>
+        </dl>
+      </div>
 
-        <OrderTotals order={order} />
-
-        <div className="flex justify-end">
-          <Link href={`/order-confirmation/${order.id}`}>
-            <Button
-              variant="outline"
-              className="rounded-none uppercase tracking-widest text-[10px] font-bold h-10 border-primary/30"
-            >
-              View Full Receipt
-            </Button>
-          </Link>
+      <aside className="card-soft p-6 md:p-7">
+        <h2 className="t-h2">Items</h2>
+        {items.length > 0 && (
+          <ul className="mt-4 divide-y divide-ink/[0.07]">
+            {items.map((item) => (
+              <li key={item.id} className="py-3 flex justify-between gap-3">
+                <span>
+                  <span className="block font-medium">{item.name}</span>
+                  <span className="block text-sm text-ink-soft">{item.variantSize} &times; {item.quantity}</span>
+                </span>
+                <span className="font-medium">{formatPKR(item.price_at_purchase * item.quantity)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="mt-4 pt-4 border-t border-ink/10">
+          <OrderTotals order={order} />
         </div>
-      </CardContent>
-    </Card>
+        <Link href={`/order-confirmation/${order.id}`} className="btn-outline btn-sm w-full mt-6">
+          View full receipt
+        </Link>
+      </aside>
+    </section>
   );
 }

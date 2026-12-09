@@ -11,11 +11,26 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        body: ['var(--font-body)', 'sans-serif'],
-        headline: ['var(--font-headline)', 'serif'],
-        code: ['monospace'],
+        display: ['var(--font-display)', 'Georgia', 'serif'],
+        sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
+        // Older names, still used by admin pages.
+        headline: ['var(--font-display)', 'Georgia', 'serif'],
+        body: ['var(--font-sans)', 'system-ui', 'sans-serif'],
+        code: ['ui-monospace', 'monospace'],
       },
       colors: {
+        cream: 'hsl(var(--cream))',
+        sand: 'hsl(var(--sand))',
+        ink: {
+          DEFAULT: 'hsl(var(--ink))',
+          soft: 'hsl(var(--ink-soft))',
+        },
+        velvet: {
+          DEFAULT: 'hsl(var(--velvet))',
+          deep: 'hsl(var(--velvet-deep))',
+        },
+        blush: 'hsl(var(--blush))',
+        rose: 'hsl(var(--rose))',
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         card: {

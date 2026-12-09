@@ -16,7 +16,7 @@ export function OrderTotals({
   totalLabel?: string;
 }) {
   return (
-    <div className="space-y-2 text-sm">
+    <div className="space-y-2.5 text-[0.95rem]">
       <div className="flex justify-between text-muted-foreground">
         <span>Subtotal</span>
         <span>{formatPKR(order.subtotal)}</span>
@@ -37,9 +37,9 @@ export function OrderTotals({
           <span>{formatPKR(order.gift_wrap_fee ?? 0)}</span>
         </div>
       )}
-      <div className="flex justify-between text-lg font-bold pt-2 border-t border-primary/10">
+      <div className="flex justify-between text-lg font-semibold pt-3 border-t border-ink/10">
         <span>{totalLabel}</span>
-        <span className="text-primary">{formatPKR(order.totalAmount)}</span>
+        <span>{formatPKR(order.totalAmount)}</span>
       </div>
     </div>
   );

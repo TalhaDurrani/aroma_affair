@@ -3,9 +3,8 @@
 import { use, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Navbar } from '@/components/layout/Navbar';
-import { CheckCircle, Package, Truck, Calendar } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
+import { Check, Truck, Calendar, Banknote } from 'lucide-react';
+import { Footer } from '@/components/layout/Footer';
 import { Order } from '@/lib/types';
 import { formatPKR } from '@/lib/utils';
 import { OrderTotals } from '@/components/order/OrderTotals';
@@ -34,93 +33,97 @@ export default function OrderConfirmationPage({ params }: { params: Promise<{ id
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col bg-background">
-        <Navbar />
-        <div className="flex-1 flex items-center justify-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-        </div>
-      </div>
+      <Shell>
+        <div className="mx-auto max-w-3xl h-96 rounded-[32px] bg-sand animate-pulse" />
+      </Shell>
     );
   }
 
   if (!order) {
     return (
-      <div className="min-h-screen flex flex-col bg-background">
-        <Navbar />
-        <div className="flex-1 flex items-center justify-center uppercase tracking-widest text-sm text-muted-foreground">
-          Order Not Found
+      <Shell>
+        <div className="mx-auto max-w-xl card-soft text-center px-6 py-20">
+          <p className="t-h2">We couldn&rsquo;t find that order.</p>
+          <p className="mt-3 text-ink-soft">Check the tracking code and try again.</p>
+          <Link href="/track-order" className="btn-dark btn-sm mt-8">Track an order</Link>
         </div>
-      </div>
+      </Shell>
     );
   }
 
   const items = order.items || [];
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <Navbar />
-      <div className="container mx-auto px-4 py-16 max-w-3xl">
-        <div className="text-center space-y-6 mb-12">
-          <div className="flex justify-center">
-            <CheckCircle className="w-20 h-20 text-primary animate-in zoom-in duration-500" />
+    <Shell>
+      <div className="mx-auto max-w-3xl">
+        <section className="velvet-bg rounded-[32px] md:rounded-[40px] text-white text-center px-6 py-12 md:py-16">
+          <span className="mx-auto w-16 h-16 rounded-full bg-white text-velvet flex items-center justify-center">
+            <Check className="w-7 h-7" />
+          </span>
+          <h1 className="t-h1 mt-6">
+            Thank you, <span className="t-script text-rose text-[1.1em]">{order.customerName?.split(' ')[0] || 'friend'}</span>
+          </h1>
+          <p className="mt-3 text-white/75">We&rsquo;ve received your order and will call you shortly to confirm it.</p>
+          <div className="mt-7 inline-flex glass rounded-full h-12 px-5 items-center gap-3">
+            <span className="text-white/60 text-sm">Tracking code</span>
+            <code className="font-mono tracking-wider">{order.id}</code>
           </div>
-          <h2 className="text-4xl font-headline font-bold">Thank You for Your Order</h2>
-          <p className="text-muted-foreground">We have received your order. We will call you shortly to confirm it.</p>
-          <div className="inline-block px-6 py-2 bg-secondary/30 border border-primary/20 text-primary font-bold tracking-widest">
-            ORDER ID: {order.id}
+        </section>
+
+        <div className="mt-4 md:mt-6 card-soft p-6 md:p-8">
+          <dl className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="rounded-2xl bg-sand/70 px-4 py-3.5">
+              <dt className="text-sm text-ink-soft flex items-center gap-1.5"><Truck className="w-4 h-4" /> Delivering to</dt>
+              <dd className="font-semibold mt-1">{order.customerName}</dd>
+              <dd className="text-sm text-ink-soft">{order.address ? `${order.address}, ${order.city}` : order.city}</dd>
+            </div>
+            <div className="rounded-2xl bg-sand/70 px-4 py-3.5">
+              <dt className="text-sm text-ink-soft flex items-center gap-1.5"><Calendar className="w-4 h-4" /> Placed on</dt>
+              <dd className="font-semibold mt-1">
+                {order.createdAt ? new Date(order.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '—'}
+              </dd>
+              <dd className="text-sm text-ink-soft capitalize">{order.status.replace(/_/g, ' ')}</dd>
+            </div>
+            <div className="rounded-2xl bg-sand/70 px-4 py-3.5">
+              <dt className="text-sm text-ink-soft flex items-center gap-1.5"><Banknote className="w-4 h-4" /> Payment</dt>
+              <dd className="font-semibold mt-1">Cash on delivery</dd>
+              <dd className="text-sm text-ink-soft">Pay when it arrives</dd>
+            </div>
+          </dl>
+
+          <h2 className="t-h2 mt-8">Items</h2>
+          <ul className="mt-3 divide-y divide-ink/[0.07]">
+            {items.map((item) => (
+              <li key={item.id} className="py-3 flex justify-between gap-3">
+                <span>
+                  <span className="block font-medium">{item.name}</span>
+                  <span className="block text-sm text-ink-soft">{item.variantSize} &times; {item.quantity}</span>
+                </span>
+                <span className="font-medium">{formatPKR(item.price_at_purchase * item.quantity)}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-4 pt-4 border-t border-ink/10">
+            <OrderTotals order={order} totalLabel="Total, cash on delivery" />
           </div>
         </div>
 
-        <div className="bg-card border p-8 space-y-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div className="space-y-4">
-              <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                <Truck className="w-4 h-4" /> Shipping To
-              </div>
-              <p className="font-bold">{order.customerName}</p>
-              <p className="text-sm text-muted-foreground">
-                {order.address ? `${order.address}, ${order.city}` : order.city}
-              </p>
-              {order.phone && (
-                <p className="text-sm text-muted-foreground">Phone: {order.phone}</p>
-              )}
-            </div>
-            <div className="space-y-4">
-              <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                <Calendar className="w-4 h-4" /> Order Details
-              </div>
-              <p className="text-sm">Status: <span className="font-bold uppercase text-primary">{order.status}</span></p>
-              <p className="text-sm">Date: {order.createdAt ? new Date(order.createdAt).toLocaleDateString() : 'N/A'}</p>
-              <p className="text-sm">Payment: <span className="font-bold">Cash on Delivery</span></p>
-            </div>
-          </div>
-
-          <Separator />
-
-          <div className="space-y-4">
-             <h4 className="font-headline font-bold">Items Purchased</h4>
-             {items.map(item => (
-               <div key={item.id} className="flex justify-between items-center text-sm">
-                 <div className="flex flex-col">
-                   <span className="font-bold">{item.name}</span>
-                   <span className="text-xs text-muted-foreground uppercase">{item.variantSize} x {item.quantity}</span>
-                 </div>
-                 <span className="font-bold">{formatPKR(item.price_at_purchase * item.quantity)}</span>
-               </div>
-             ))}
-          </div>
-
-          <Separator />
-
-          <OrderTotals order={order} totalLabel="Total (cash on delivery)" />
-        </div>
-
-        <div className="mt-12 text-center space-x-4">
-          <Link href="/shop">
-            <Button variant="outline" className="rounded-none px-12 uppercase tracking-widest h-12">Continue Shopping</Button>
-          </Link>
+        <div className="mt-6 flex flex-col sm:flex-row gap-2 justify-center">
+          <Link href="/track-order" className="btn-outline">Track this order</Link>
+          <Link href="/shop" className="btn-dark">Continue shopping</Link>
         </div>
       </div>
+    </Shell>
+  );
+}
+
+function Shell({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Navbar />
+      <main className="px-3 md:px-6 pt-6 md:pt-10 pb-20 md:pb-28 flex-1">{children}</main>
+      <Footer />
     </div>
   );
 }

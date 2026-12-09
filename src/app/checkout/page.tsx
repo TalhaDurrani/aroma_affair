@@ -4,14 +4,9 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Navbar } from '@/components/layout/Navbar';
 import { useCart } from '@/hooks/use-cart';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Label } from '@/components/ui/label';
+import Image from 'next/image';
+import { Footer } from '@/components/layout/Footer';
 import { toast } from '@/hooks/use-toast';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Separator } from '@/components/ui/separator';
 import {
   Dialog,
   DialogContent,
@@ -19,7 +14,8 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
-import { Copy, Check, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { Copy, Check, Gift, Banknote, Tag, Lock } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { formatPKR } from '@/lib/utils';
 import { computeTotals } from '@/lib/pricing';
@@ -158,170 +154,216 @@ export default function CheckoutPage() {
     }
   };
 
+  const field = (key: 'name' | 'email' | 'phone' | 'address' | 'city' | 'notes') => ({
+    id: key,
+    value: formData[key],
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      setFormData({ ...formData, [key]: e.target.value }),
+    className: 'input-soft',
+  });
+
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
-      <div className="container mx-auto px-4 py-16">
-        <h2 className="text-4xl font-headline font-bold mb-12 text-center">Checkout</h2>
+      <main className="px-3 md:px-6 flex-1">
+        <div className="mx-auto max-w-[1320px] pt-10 md:pt-14 pb-20 md:pb-28">
+          <h1 className="t-h1">Checkout</h1>
+          <p className="mt-2 text-ink-soft">No account needed. You pay in cash when your order arrives.</p>
 
-        <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-2 gap-16">
-          <div className="space-y-10">
-            <section className="space-y-6">
-              <h3 className="text-xl font-headline font-bold border-b pb-2">Shipping Information</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="name" className="text-[10px] uppercase font-bold tracking-widest">Full Name</Label>
-                  <Input id="name" required value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} className="rounded-none h-12" />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="phone" className="text-[10px] uppercase font-bold tracking-widest">Phone Number</Label>
-                  <Input id="phone" required value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} className="rounded-none h-12" />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="email" className="text-[10px] uppercase font-bold tracking-widest">Email Address</Label>
-                <Input id="email" type="email" required value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} className="rounded-none h-12" />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="address" className="text-[10px] uppercase font-bold tracking-widest">Full Address</Label>
-                <Input id="address" required value={formData.address} onChange={e => setFormData({...formData, address: e.target.value})} className="rounded-none h-12" />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="city" className="text-[10px] uppercase font-bold tracking-widest">City</Label>
-                <Input id="city" required value={formData.city} onChange={e => setFormData({...formData, city: e.target.value})} className="rounded-none h-12" />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="notes" className="text-[10px] uppercase font-bold tracking-widest">Delivery Notes (Optional)</Label>
-                <Textarea id="notes" value={formData.notes} onChange={e => setFormData({...formData, notes: e.target.value})} className="rounded-none" />
-              </div>
-            </section>
-
-            <section className="space-y-6 p-6 bg-secondary/20 border">
-              <h3 className="text-xl font-headline font-bold">Personalization</h3>
-              <div className="flex items-center space-x-2">
-                <Checkbox id="giftWrap" checked={formData.giftWrap} onCheckedChange={(val: boolean) => setFormData({...formData, giftWrap: val})} />
-                <Label htmlFor="giftWrap" className="text-sm font-medium">
-                  Add Luxury Gift Wrapping{settings ? ` (+${formatPKR(settings.gift_wrap_fee)})` : ''}
-                </Label>
-              </div>
-              {formData.giftWrap && (
-                <div className="space-y-2 animate-in fade-in slide-in-from-top-2">
-                  <Label htmlFor="giftMessage" className="text-[10px] uppercase font-bold tracking-widest">Gift Message</Label>
-                  <Textarea id="giftMessage" placeholder="Type your personal message here..." value={formData.giftMessage} onChange={e => setFormData({...formData, giftMessage: e.target.value})} className="rounded-none" />
-                </div>
-              )}
-            </section>
-          </div>
-
-          <div className="space-y-8">
-            <Card className="rounded-none border-2 border-primary/20">
-              <CardHeader>
-                <CardTitle className="font-headline">Order Summary</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="space-y-4">
-                  {cart.map(item => (
-                    <div key={item.id} className="flex justify-between text-sm">
-                      <span>{item.name} x {item.quantity} ({item.size})</span>
-                      <span className="font-bold">{formatPKR(item.price * item.quantity)}</span>
-                    </div>
-                  ))}
-                </div>
-
-                <Separator />
-
-                <div className="space-y-2">
-                  <Label htmlFor="coupon" className="text-[10px] uppercase font-bold tracking-widest">Coupon Code</Label>
-                  <div className="flex gap-2">
-                    <Input
-                      id="coupon"
-                      value={couponInput}
-                      onChange={e => {
-                        setCouponInput(e.target.value.toUpperCase());
-                        if (coupon) setCoupon(null);
-                        setCouponError(null);
-                      }}
-                      className="rounded-none h-11 uppercase"
-                      autoComplete="off"
-                    />
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={applyCoupon}
-                      disabled={checkingCoupon || !couponInput.trim()}
-                      className="rounded-none h-11 uppercase tracking-widest text-[10px] font-bold"
-                    >
-                      {checkingCoupon ? '…' : 'Apply'}
-                    </Button>
+          <form onSubmit={handleSubmit} className="mt-8 grid grid-cols-1 lg:grid-cols-[1fr_440px] gap-4 md:gap-6 items-start">
+            <div className="space-y-4 md:space-y-6">
+              <section className="card-soft p-6 md:p-8">
+                <h2 className="t-h2">Delivery details</h2>
+                <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label htmlFor="name" className="input-label">Full name</label>
+                    <input required autoComplete="name" placeholder="Ayesha Khan" {...field('name')} />
                   </div>
-                  {couponError && <p className="text-xs text-destructive">{couponError}</p>}
-                  {coupon && (
-                    <p className="text-xs text-green-500">
-                      {coupon.code} applied: {coupon.discount_percentage}% off your items.
-                    </p>
-                  )}
+                  <div>
+                    <label htmlFor="phone" className="input-label">Phone number</label>
+                    <input required type="tel" autoComplete="tel" placeholder="03xx xxxxxxx" {...field('phone')} />
+                  </div>
+                  <div className="md:col-span-2">
+                    <label htmlFor="email" className="input-label">Email</label>
+                    <input required type="email" autoComplete="email" placeholder="you@example.com" {...field('email')} />
+                  </div>
+                  <div className="md:col-span-2">
+                    <label htmlFor="address" className="input-label">Address</label>
+                    <input required autoComplete="street-address" placeholder="House, street, area" {...field('address')} />
+                  </div>
+                  <div className="md:col-span-2">
+                    <label htmlFor="city" className="input-label">City</label>
+                    <input required autoComplete="address-level2" placeholder="Lahore" {...field('city')} />
+                  </div>
+                  <div className="md:col-span-2">
+                    <label htmlFor="notes" className="input-label">
+                      Delivery notes <span className="text-ink-soft font-normal">(optional)</span>
+                    </label>
+                    <textarea placeholder="Landmarks, a good time to call…" {...field('notes')} />
+                  </div>
                 </div>
+              </section>
 
-                <Separator />
+              <section className="card-soft p-6 md:p-8">
+                <label htmlFor="giftWrap" className="flex items-center gap-4 cursor-pointer">
+                  <span className="w-12 h-12 rounded-full bg-blush text-velvet flex items-center justify-center shrink-0">
+                    <Gift className="w-5 h-5" />
+                  </span>
+                  <span className="flex-1">
+                    <span className="block font-semibold text-lg">Gift wrapping</span>
+                    <span className="block text-sm text-ink-soft">
+                      Wrapped by hand, with your note inside{settings ? ` · +${formatPKR(settings.gift_wrap_fee)}` : ''}
+                    </span>
+                  </span>
+                  <input
+                    id="giftWrap"
+                    type="checkbox"
+                    checked={formData.giftWrap}
+                    onChange={(e) => setFormData({ ...formData, giftWrap: e.target.checked })}
+                    className="peer sr-only"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'relative w-14 h-8 rounded-full transition-colors shrink-0 peer-focus-visible:ring-2 peer-focus-visible:ring-velvet peer-focus-visible:ring-offset-2',
+                      formData.giftWrap ? 'bg-velvet' : 'bg-sand'
+                    )}
+                  >
+                    <span className={cn('absolute top-1 left-1 w-6 h-6 rounded-full bg-white shadow transition-transform', formData.giftWrap && 'translate-x-6')} />
+                  </span>
+                </label>
+                {formData.giftWrap && (
+                  <div className="mt-5 animate-in fade-in slide-in-from-top-2">
+                    <label htmlFor="giftMessage" className="input-label">Your note</label>
+                    <textarea
+                      id="giftMessage"
+                      placeholder="Write a few words…"
+                      value={formData.giftMessage}
+                      onChange={(e) => setFormData({ ...formData, giftMessage: e.target.value })}
+                      className="input-soft"
+                    />
+                  </div>
+                )}
+              </section>
+            </div>
 
-                {settingsError && (
-                  <p className="text-xs text-destructive">
-                    Could not load delivery fees. Your total will be confirmed when we call you.
+            <aside className="card-soft p-6 md:p-7 lg:sticky lg:top-28">
+              <h2 className="t-h2">Your order</h2>
+
+              <ul className="mt-5 space-y-3">
+                {cart.map((item) => (
+                  <li key={item.id} className="flex items-center gap-3">
+                    <span className="relative w-14 h-16 rounded-2xl overflow-hidden bg-sand shrink-0">
+                      {item.image && <Image src={item.image} alt="" fill sizes="56px" className="object-cover" />}
+                      <span className="absolute -top-0 -right-0 min-w-5 h-5 px-1 rounded-full bg-ink text-white text-[11px] font-semibold flex items-center justify-center">
+                        {item.quantity}
+                      </span>
+                    </span>
+                    <span className="flex-1 min-w-0">
+                      <span className="block font-medium truncate">{item.name}</span>
+                      <span className="block text-sm text-ink-soft">{item.size}</span>
+                    </span>
+                    <span className="font-medium">{formatPKR(item.price * item.quantity)}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-6">
+                <label htmlFor="coupon" className="sr-only">Coupon code</label>
+                <div className="flex items-center gap-2 rounded-full bg-sand p-1.5 pl-4">
+                  <Tag className="w-4 h-4 text-ink-soft shrink-0" />
+                  <input
+                    id="coupon"
+                    value={couponInput}
+                    onChange={(e) => {
+                      setCouponInput(e.target.value.toUpperCase());
+                      if (coupon) setCoupon(null);
+                      setCouponError(null);
+                    }}
+                    placeholder="Coupon code"
+                    autoComplete="off"
+                    className="flex-1 min-w-0 bg-transparent outline-none uppercase placeholder:normal-case placeholder:text-ink-soft/70"
+                  />
+                  <button
+                    type="button"
+                    onClick={applyCoupon}
+                    disabled={checkingCoupon || !couponInput.trim()}
+                    className="btn-dark btn-sm h-10"
+                  >
+                    {checkingCoupon ? '…' : 'Apply'}
+                  </button>
+                </div>
+                {couponError && <p className="mt-2 text-sm text-destructive px-2">{couponError}</p>}
+                {coupon && (
+                  <p className="mt-2 text-sm text-velvet px-2">
+                    {coupon.code} applied: {coupon.discount_percentage}% off your items.
                   </p>
                 )}
-                <div className="space-y-2 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Subtotal</span>
-                    <span>{formatPKR(total)}</span>
-                  </div>
-                  {totals && totals.discount > 0 && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Discount ({coupon?.code})</span>
-                      <span>-{formatPKR(totals.discount)}</span>
-                    </div>
-                  )}
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Delivery</span>
-                    <span>{totals ? (totals.delivery > 0 ? formatPKR(totals.delivery) : 'Free') : '…'}</span>
-                  </div>
-                  {formData.giftWrap && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Gift Wrapping</span>
-                      <span>{totals ? formatPKR(totals.giftWrap) : '…'}</span>
-                    </div>
-                  )}
-                  <div className="flex justify-between text-lg font-bold pt-4 border-t">
-                    <span>Total Amount</span>
-                    <span className="text-primary">{totals ? formatPKR(totals.total) : '…'}</span>
-                  </div>
+              </div>
+
+              {settingsError && (
+                <p className="mt-4 text-sm text-destructive">
+                  Could not load delivery fees. Your total will be confirmed when we call you.
+                </p>
+              )}
+
+              <dl className="mt-6 space-y-3 text-[0.95rem]">
+                <div className="flex justify-between">
+                  <dt className="text-ink-soft">Subtotal</dt>
+                  <dd className="font-medium">{formatPKR(total)}</dd>
                 </div>
-
-                <div className="pt-6 space-y-4">
-                  <h4 className="text-sm font-bold uppercase tracking-widest">Payment Method</h4>
-                  <div className="p-4 border border-primary/50 bg-primary/5 rounded-none flex items-center justify-between">
-                    <span className="font-bold">Cash on Delivery</span>
-                    <div className="w-4 h-4 rounded-full border-2 border-primary bg-primary" />
+                {totals && totals.discount > 0 && (
+                  <div className="flex justify-between text-velvet">
+                    <dt>Discount ({coupon?.code})</dt>
+                    <dd className="font-medium">-{formatPKR(totals.discount)}</dd>
                   </div>
+                )}
+                <div className="flex justify-between">
+                  <dt className="text-ink-soft">Delivery</dt>
+                  <dd className="font-medium">{totals ? (totals.delivery > 0 ? formatPKR(totals.delivery) : 'Free') : '…'}</dd>
                 </div>
+                {formData.giftWrap && (
+                  <div className="flex justify-between">
+                    <dt className="text-ink-soft">Gift wrapping</dt>
+                    <dd className="font-medium">{totals ? formatPKR(totals.giftWrap) : '…'}</dd>
+                  </div>
+                )}
+                <div className="flex justify-between pt-4 border-t border-ink/10 text-lg">
+                  <dt className="font-semibold">Total</dt>
+                  <dd className="font-semibold">{totals ? formatPKR(totals.total) : '…'}</dd>
+                </div>
+              </dl>
 
-                <Button
-                  type="submit"
-                  disabled={isSubmitting || (!settings && !settingsError)}
-                  className="w-full h-14 rounded-none text-lg font-bold uppercase tracking-widest"
-                >
-                  {isSubmitting ? 'Processing...' : 'Place Order'}
-                </Button>
-              </CardContent>
-            </Card>
-          </div>
-        </form>
-      </div>
+              <div className="mt-6 rounded-2xl border border-velvet/25 bg-blush/60 px-4 py-3.5 flex items-center gap-3">
+                <Banknote className="w-5 h-5 text-velvet" />
+                <span className="flex-1">
+                  <span className="block font-semibold">Cash on delivery</span>
+                  <span className="block text-sm text-ink-soft">We call to confirm before we ship.</span>
+                </span>
+                <span className="w-5 h-5 rounded-full border-[5px] border-velvet bg-white" aria-hidden="true" />
+              </div>
 
-      {/* Order Success — tracking ID handoff */}
+              <button
+                type="submit"
+                disabled={isSubmitting || (!settings && !settingsError)}
+                className="btn-dark w-full mt-6 h-[3.75rem] text-base"
+              >
+                {isSubmitting ? 'Placing your order…' : `Place order${totals ? ` · ${formatPKR(totals.total)}` : ''}`}
+              </button>
+              <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-ink-soft">
+                <Lock className="w-3 h-3" /> Prices are confirmed by our system when you order.
+              </p>
+            </aside>
+          </form>
+        </div>
+      </main>
+      <Footer />
+
+      {/* Order placed: hand over the tracking code */}
       <Dialog
         open={Boolean(placedOrderId)}
-        // Force the user to dismiss intentionally — the tracking ID
-        // matters and we don't want a stray click to lose it.
+        // Force the user to dismiss intentionally: the tracking code
+        // matters and a stray click must not lose it.
         onOpenChange={(open) => {
           if (!open && placedOrderId) {
             router.push(`/order-confirmation/${placedOrderId}`);
@@ -329,90 +371,51 @@ export default function CheckoutPage() {
         }}
       >
         <DialogContent
-          className="max-w-md rounded-none border-2 border-primary/40 bg-card p-0"
+          className="max-w-md rounded-[32px] border-0 bg-white p-0 overflow-hidden"
           onInteractOutside={(e) => e.preventDefault()}
           onEscapeKeyDown={(e) => e.preventDefault()}
         >
           {placedOrderId && (
-            <div className="p-8 space-y-6 text-center">
-              <DialogHeader className="space-y-3">
-                <div className="flex justify-center">
-                  <CheckCircle2 className="w-14 h-14 text-primary" />
-                </div>
-                <DialogTitle className="text-2xl font-headline font-bold text-center">
-                  Order Placed
-                </DialogTitle>
-                <DialogDescription className="text-center text-muted-foreground text-sm">
-                  Thank you. We will reach out by phone to confirm your order shortly.
-                </DialogDescription>
-              </DialogHeader>
-
-              <div className="space-y-3">
-                <p className="text-[10px] uppercase tracking-[0.4em] font-bold text-muted-foreground">
-                  Your Tracking ID
-                </p>
-                <div className="border border-primary/30 bg-primary/5 p-4 flex items-center justify-between gap-2">
-                  <code className="font-mono text-lg md:text-xl tracking-wider text-primary truncate">
-                    {placedOrderId}
-                  </code>
-                  <Button
-                    type="button"
-                    onClick={handleCopyTrackingId}
-                    size="sm"
-                    variant="ghost"
-                    className="rounded-none h-9 px-3 border border-primary/30 text-primary hover:bg-primary/10"
-                    aria-label="Copy tracking ID"
-                  >
-                    {copied ? (
-                      <>
-                        <Check className="w-4 h-4 mr-1.5" /> Copied
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-4 h-4 mr-1.5" /> Copy
-                      </>
-                    )}
-                  </Button>
-                </div>
+            <div>
+              <div className="velvet-bg text-white px-7 pt-9 pb-8 text-center">
+                <span className="mx-auto w-14 h-14 rounded-full bg-white text-velvet flex items-center justify-center">
+                  <Check className="w-6 h-6" />
+                </span>
+                <DialogHeader className="mt-5 space-y-2">
+                  <DialogTitle className="t-h2 text-center text-white">Order placed</DialogTitle>
+                  <DialogDescription className="text-center text-white/75">
+                    Thank you. We&rsquo;ll call you shortly to confirm it.
+                  </DialogDescription>
+                </DialogHeader>
               </div>
 
-              <div className="flex items-start gap-2 p-3 bg-yellow-500/5 border border-yellow-500/20 text-left">
-                <AlertTriangle className="w-4 h-4 text-yellow-500 mt-0.5 flex-shrink-0" />
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  Save this tracking ID. You will need it to check the status of
-                  your order from the{' '}
-                  <Link
-                    href="/track-order"
-                    className="text-primary underline-offset-2 hover:underline"
-                  >
-                    Track Order
-                  </Link>{' '}
-                  page.
-                </p>
-              </div>
+              <div className="p-6 md:p-7 space-y-5">
+                <div>
+                  <p className="text-sm font-medium text-ink-soft">Your tracking code</p>
+                  <div className="mt-2 rounded-full bg-sand p-1.5 pl-5 flex items-center justify-between gap-2">
+                    <code className="font-mono text-lg tracking-wider truncate">{placedOrderId}</code>
+                    <button
+                      type="button"
+                      onClick={handleCopyTrackingId}
+                      className={cn('btn-sm btn', copied ? 'bg-velvet text-white' : 'bg-ink text-white')}
+                      aria-label="Copy tracking code"
+                    >
+                      {copied ? <><Check className="w-4 h-4" /> Copied</> : <><Copy className="w-4 h-4" /> Copy</>}
+                    </button>
+                  </div>
+                  <p className="mt-3 text-sm text-ink-soft leading-relaxed">
+                    Save this code. Paste it on{' '}
+                    <Link href="/track-order" className="text-velvet font-medium underline underline-offset-2">
+                      Track Order
+                    </Link>{' '}
+                    any time to see where your parcel is.
+                  </p>
+                </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
-                <Link
-                  href="/track-order"
-                  className="w-full"
-                >
-                  <Button
-                    variant="outline"
-                    className="w-full rounded-none uppercase tracking-widest font-bold text-[10px] h-11 border-primary/30"
-                  >
-                    Track Later
-                  </Button>
-                </Link>
-                <Link
-                  href={`/order-confirmation/${placedOrderId}`}
-                  className="w-full"
-                >
-                  <Button
-                    className="w-full rounded-none uppercase tracking-widest font-bold text-[10px] h-11"
-                  >
-                    View Order Details
-                  </Button>
-                </Link>
+                <div className="grid grid-cols-2 gap-2">
+                  <Link href="/track-order" className="btn-outline btn-sm h-12">Track later</Link>
+                  <Link href={`/order-confirmation/${placedOrderId}`} className="btn-dark btn-sm h-12">View order</Link>
+                </div>
               </div>
             </div>
           )}

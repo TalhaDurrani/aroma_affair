@@ -2,47 +2,45 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Aroma Affaire: velvet and glass.
+ *
+ * Warm off-white pages, a deep velvet burgundy for the brand moments,
+ * photography shown large inside soft rounded frames, and frosted-glass
+ * panels laid over it. Everything a hand touches is round: pill buttons,
+ * pill filters, circular icon buttons.
+ */
 @layer base {
   :root {
-    --background: 34 20% 96%; /* Ivory Soft */
-    --foreground: 40 13% 13%; /* Charcoal */
+    --cream: 30 22% 96%;        /* #F7F4F1 page */
+    --sand: 28 18% 91%;         /* #EDE8E3 quiet surfaces */
+    --ink: 345 20% 9%;          /* #1B1214 */
+    --ink-soft: 345 6% 42%;     /* #6C6365 */
+    --velvet: 350 58% 25%;      /* #651A2B */
+    --velvet-deep: 349 52% 13%; /* #33101A */
+    --blush: 352 45% 93%;       /* #F6E4E7 */
+    --rose: 350 52% 62%;        /* #D96E80 highlights on dark */
+
+    --background: var(--cream);
+    --foreground: var(--ink);
     --card: 0 0% 100%;
-    --card-foreground: 40 13% 13%;
+    --card-foreground: var(--ink);
     --popover: 0 0% 100%;
-    --popover-foreground: 40 13% 13%;
-    --primary: 40 80% 59%; /* Gold #EAB446 */
-    --primary-foreground: 40 13% 13%;
-    --secondary: 26 18% 87%; /* Soft Ivory */
-    --secondary-foreground: 40 13% 13%;
-    --muted: 26 18% 92%;
-    --muted-foreground: 40 13% 40%;
-    --accent: 40 80% 59%;
-    --accent-foreground: 40 13% 13%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 40 10% 88%;
-    --input: 40 10% 88%;
-    --ring: 40 80% 59%;
-    --radius: 0rem; /* Sharp, modern luxury edges */
-  }
-  .dark {
-    --background: 40 13% 8%; /* Deepest Black/Charcoal */
-    --foreground: 26 18% 87%; /* Soft Ivory */
-    --card: 40 13% 10%;
-    --card-foreground: 26 18% 87%;
-    --popover: 40 13% 8%;
-    --popover-foreground: 26 18% 87%;
-    --primary: 40 70% 60%; /* Refined Gold */
-    --primary-foreground: 40 13% 8%;
-    --secondary: 40 13% 14%;
-    --secondary-foreground: 26 18% 87%;
-    --muted: 40 13% 15%;
-    --muted-foreground: 40 10% 60%;
-    --accent: 40 70% 60%;
-    --accent-foreground: 40 13% 8%;
-    --border: 40 13% 18%;
-    --input: 40 13% 18%;
-    --ring: 40 70% 60%;
+    --popover-foreground: var(--ink);
+    --primary: var(--ink);
+    --primary-foreground: 0 0% 100%;
+    --secondary: var(--sand);
+    --secondary-foreground: var(--ink);
+    --muted: var(--sand);
+    --muted-foreground: var(--ink-soft);
+    --accent: var(--velvet);
+    --accent-foreground: 0 0% 100%;
+    --destructive: 356 70% 44%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 28 14% 86%;
+    --input: 28 14% 84%;
+    --ring: var(--velvet);
+    --radius: 1rem;
   }
 }
 
@@ -52,43 +50,226 @@
   }
   html {
     scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
   }
   body {
-    @apply bg-background text-foreground;
-    font-feature-settings: "rlig" 1, "calt" 1;
+    @apply bg-background text-foreground font-sans;
+    font-feature-settings: "kern" 1, "liga" 1;
   }
-  h1, h2, h3, h4, h5, h6 {
-    @apply font-headline font-normal tracking-tight;
+  h1, h2, h3, h4 {
+    @apply font-sans font-semibold;
+    letter-spacing: -0.025em;
+  }
+  ::selection {
+    background: hsl(var(--velvet) / 0.18);
+  }
+  :focus-visible {
+    outline: 2px solid hsl(var(--velvet));
+    outline-offset: 3px;
   }
 }
 
-.luxury-text-gradient {
-  @apply bg-clip-text text-transparent bg-gradient-to-br from-[#EAB446] via-[#F2D08A] to-[#C4932C];
+@layer components {
+  /* Type */
+  .t-display {
+    @apply font-sans font-semibold;
+    font-size: clamp(2.6rem, 6vw, 5.25rem);
+    line-height: 0.98;
+    letter-spacing: -0.04em;
+  }
+  .t-h1 {
+    @apply font-sans font-semibold;
+    font-size: clamp(2rem, 4vw, 3.25rem);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+  }
+  .t-h2 {
+    @apply font-sans font-semibold;
+    font-size: clamp(1.5rem, 2.4vw, 2.1rem);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+  .t-label {
+    @apply font-sans text-xs font-medium uppercase;
+    letter-spacing: 0.14em;
+  }
+  /* The one serif: an italic accent word, like a signature. */
+  .t-script {
+    @apply font-display italic font-medium;
+    letter-spacing: -0.01em;
+  }
+
+  /* Surfaces */
+  .card-soft {
+    @apply bg-card rounded-[28px];
+    box-shadow: 0 1px 2px hsl(var(--ink) / 0.04), 0 12px 32px -12px hsl(var(--ink) / 0.10);
+  }
+  .glass {
+    background: hsl(0 0% 100% / 0.12);
+    -webkit-backdrop-filter: blur(22px) saturate(140%);
+    backdrop-filter: blur(22px) saturate(140%);
+    border: 1px solid hsl(0 0% 100% / 0.22);
+    box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.18), 0 24px 48px -24px hsl(0 0% 0% / 0.45);
+  }
+  .glass-light {
+    background: hsl(0 0% 100% / 0.72);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(20px) saturate(160%);
+    border: 1px solid hsl(0 0% 100% / 0.8);
+    box-shadow: 0 10px 30px -12px hsl(var(--ink) / 0.18);
+  }
+  .velvet-bg {
+    background:
+      radial-gradient(120% 80% at 15% 0%, hsl(var(--velvet) / 0.9), transparent 60%),
+      radial-gradient(90% 70% at 100% 100%, hsl(350 50% 32% / 0.7), transparent 60%),
+      hsl(var(--velvet-deep));
+  }
+
+  /* Buttons: all pills. */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2.5 rounded-full font-sans font-medium whitespace-nowrap;
+    height: 3.5rem;
+    padding: 0 1.9rem;
+    font-size: 0.95rem;
+    transition: background-color 0.25s, color 0.25s, transform 0.2s, box-shadow 0.25s;
+  }
+  .btn:active {
+    transform: scale(0.98);
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+  .btn-sm {
+    height: 2.75rem;
+    padding: 0 1.25rem;
+    font-size: 0.875rem;
+  }
+  .btn-dark {
+    @apply btn bg-ink text-white;
+  }
+  .btn-dark:hover {
+    background: hsl(var(--velvet));
+  }
+  .btn-velvet {
+    @apply btn text-white;
+    background: hsl(var(--velvet));
+  }
+  .btn-velvet:hover {
+    background: hsl(var(--velvet-deep));
+  }
+  .btn-white {
+    @apply btn bg-white text-ink;
+    box-shadow: 0 8px 24px -10px hsl(0 0% 0% / 0.35);
+  }
+  .btn-white:hover {
+    background: hsl(var(--blush));
+  }
+  .btn-outline {
+    @apply btn bg-transparent text-ink border border-ink/15;
+  }
+  .btn-outline:hover {
+    @apply border-ink/40 bg-white;
+  }
+
+  /* Round icon button: glass on photos, white on pages. */
+  .icon-btn {
+    @apply inline-flex items-center justify-center rounded-full shrink-0;
+    width: 2.75rem;
+    height: 2.75rem;
+    transition: background-color 0.25s, transform 0.2s;
+  }
+  .icon-btn:active {
+    transform: scale(0.94);
+  }
+  .icon-btn-white {
+    @apply icon-btn bg-white text-ink;
+    box-shadow: 0 4px 14px -6px hsl(var(--ink) / 0.3);
+  }
+  .icon-btn-white:hover {
+    background: hsl(var(--blush));
+  }
+
+  /* Filter chips. */
+  .chip {
+    @apply inline-flex items-center gap-2 rounded-full bg-white text-ink font-medium whitespace-nowrap border border-ink/[0.07];
+    height: 2.9rem;
+    padding: 0 1.35rem;
+    font-size: 0.9rem;
+    transition: background-color 0.25s, color 0.25s, border-color 0.25s;
+  }
+  .chip:hover {
+    @apply border-ink/25;
+  }
+  .chip[aria-pressed="true"],
+  .chip[aria-current="page"],
+  .chip-active {
+    @apply bg-ink text-white border-ink;
+  }
+
+  /* Inputs: soft rounded fields. */
+  .input-soft {
+    @apply w-full bg-white rounded-2xl border border-ink/10 text-base text-ink outline-none;
+    height: 3.4rem;
+    padding: 0 1.15rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  textarea.input-soft {
+    height: auto;
+    min-height: 6.5rem;
+    padding: 0.9rem 1.15rem;
+    resize: vertical;
+  }
+  .input-soft:focus {
+    border-color: hsl(var(--velvet) / 0.6);
+    box-shadow: 0 0 0 4px hsl(var(--velvet) / 0.10);
+  }
+  .input-soft::placeholder {
+    color: hsl(var(--ink-soft) / 0.7);
+  }
+  .input-label {
+    @apply block text-sm font-medium text-ink mb-2;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Image that eases in on hover. */
+  .img-zoom {
+    transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .group:hover .img-zoom {
+    transform: scale(1.04);
+  }
+
+  /* Reveal on first paint. */
+  .rise {
+    animation: rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .rise-2 { animation-delay: 0.1s; }
+  .rise-3 { animation-delay: 0.2s; }
+  .rise-4 { animation-delay: 0.3s; }
+
+  /* Admin pages still use these names. */
+  .luxury-text-gradient {
+    color: hsl(var(--velvet));
+  }
+  .tracking-ultra {
+    letter-spacing: 0.18em;
+  }
 }
 
-.glass-nav {
-  @apply bg-background/60 backdrop-blur-xl border-b border-white/5;
+@keyframes rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
 }
 
-.editorial-card {
-  @apply relative overflow-hidden transition-all duration-700;
-  transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-.editorial-card:hover .card-image {
-  @apply scale-105;
-}
-
-.tracking-ultra {
-  letter-spacing: 0.4em;
-}
-
-@keyframes float {
-  0% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
-  100% { transform: translateY(0px); }
-}
-
-.animate-float {
-  animation: float 6s ease-in-out infinite;
+@media (prefers-reduced-motion: reduce) {
+  .rise { animation: none; }
+  .img-zoom { transition: none; }
+  html { scroll-behavior: auto; }
 }

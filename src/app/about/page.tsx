@@ -1,140 +1,131 @@
-
-"use client";
-
 import Image from 'next/image';
 import Link from 'next/link';
+import type { Metadata } from 'next';
+import { ArrowUpRight, Droplets, Hourglass, HandHeart } from 'lucide-react';
 import { Navbar } from '@/components/layout/Navbar';
-import { Minus, History, Award, Droplet, Ship } from 'lucide-react';
-import data from '@/app/lib/placeholder-images.json';
+import { Footer } from '@/components/layout/Footer';
+import { BRAND_IMAGES } from '@/lib/brand-images';
+
+export const metadata: Metadata = { title: 'Our story' };
+
+/*
+ * Copy here is deliberately plain and checkable. Replace it with the
+ * house's own story; don't add dates, awards or press you can't show.
+ */
+const BELIEFS = [
+  {
+    icon: Droplets,
+    title: 'Fewer, better bottles',
+    body: 'We make a short collection and keep it small, so each fragrance gets the attention it needs.',
+  },
+  {
+    icon: Hourglass,
+    title: 'Time to settle',
+    body: 'A blend changes in its first weeks. We let it rest before it is bottled, so what you smell is finished.',
+  },
+  {
+    icon: HandHeart,
+    title: 'Looked after by people',
+    body: 'Every order is confirmed by a phone call and packed by hand. Gift wrapping comes with a written note.',
+  },
+];
 
 export default function AboutPage() {
-  const heritageImg = data.placeholderImages.find(i => i.id === 'heritage-portrait')?.imageUrl || '';
-  const artisanImg = data.placeholderImages.find(i => i.id === 'artisan-craft')?.imageUrl || '';
-
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen flex flex-col">
       <Navbar />
-      
-      {/* Hero Header */}
-      <header className="pt-48 pb-24 container mx-auto px-6">
-        <div className="max-w-4xl">
-          <div className="flex items-center gap-4 mb-8">
-            <Minus className="w-12 h-12 text-primary" />
-            <span className="text-[12px] font-bold tracking-[0.5em] uppercase text-primary">Our Heritage</span>
-          </div>
-          <h1 className="text-6xl md:text-9xl font-headline font-bold leading-[0.9] mb-12 tracking-tighter">
-            A Century of <br /> <span className="luxury-text-gradient italic font-normal">Olfactory Art</span>
-          </h1>
-          <p className="text-xl md:text-2xl text-muted-foreground max-w-2xl leading-relaxed italic">
-            &quot;We do not simply make perfumes. We bottle moments that refused to fade into time.&quot;
-          </p>
-        </div>
-      </header>
-
-      {/* The Origin Story */}
-      <section className="py-24 bg-secondary/10 overflow-hidden">
-        <div className="container mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-24 items-center">
-          <div className="relative aspect-[3/4] overflow-hidden grayscale">
-            <Image src={heritageImg} alt="Heritage" fill className="object-cover" />
-            <div className="absolute top-10 left-10 bg-background/80 backdrop-blur p-8 border border-primary/20">
-              <p className="text-[10px] font-bold uppercase tracking-ultra text-primary mb-2">Grasse, France</p>
-              <p className="text-xl font-headline font-bold">1924</p>
-            </div>
-          </div>
-          <div className="space-y-12">
-            <div className="space-y-6">
-              <h3 className="text-5xl font-headline font-bold">The Laboratory of Dreams</h3>
-              <p className="text-lg text-muted-foreground leading-relaxed">
-                Founded in the post-war elegance of 1920s Paris, Aroma Affaire Atelier began as a private commission house for the European elite. Our founder, Julian Vance, believed that fragrance was the most intimate form of communication—a silent declaration of character.
-              </p>
-              <p className="text-lg text-muted-foreground leading-relaxed">
-                While other houses moved toward industrialization and synthetic components, we retreated to the valleys of Grasse, securing private estates to ensure the purity of our harvests. For 100 years, we have remained family-owned, fiercely independent, and uncompromisingly artisanal.
+      <main className="px-3 md:px-6">
+        <div className="mx-auto max-w-[1320px]">
+          {/* Opening */}
+          <section className="mt-3 md:mt-5 relative rounded-[32px] md:rounded-[40px] overflow-hidden min-h-[560px] md:h-[72vh] md:max-h-[720px] bg-sand">
+            <Image
+              src={BRAND_IMAGES.heroShadow}
+              alt="The shadow of a perfume bottle on a warm plaster wall"
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover object-[center_35%]"
+            />
+            <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(51,16,26,0.92)_0%,rgba(51,16,26,0.55)_45%,rgba(51,16,26,0.1)_100%)]" />
+            <div className="absolute inset-x-3 bottom-3 md:inset-x-auto md:left-8 md:bottom-8 md:w-[580px] glass rounded-[28px] p-6 md:p-9 text-white rise">
+              <p className="t-label text-white/70">Our story</p>
+              <h1 className="t-display mt-4">
+                Scent, made <span className="t-script text-rose text-[1.12em]">slowly.</span>
+              </h1>
+              <p className="mt-5 text-white/80 leading-relaxed text-[1.05rem]">
+                Aroma Affaire began with a simple wish: perfume that feels personal, made in small runs and delivered to your door with care.
               </p>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 pt-8 border-t border-primary/20">
-               <div className="space-y-4">
-                  <History className="w-6 h-6 text-primary" />
-                  <h4 className="font-bold uppercase tracking-widest text-xs">Unbroken Lineage</h4>
-                  <p className="text-sm text-muted-foreground">Three generations of master perfumers sharing a singular, sacred notebook of formulas.</p>
-               </div>
-               <div className="space-y-4">
-                  <Award className="w-6 h-6 text-primary" />
-                  <h4 className="font-bold uppercase tracking-widest text-xs">Global Recognition</h4>
-                  <p className="text-sm text-muted-foreground">Awarded the &apos;Entreprise du Patrimoine Vivant&apos; for exceptional artisan skill.</p>
-               </div>
-            </div>
-          </div>
-        </div>
-      </section>
+          </section>
 
-      {/* Craftsmanship Section */}
-      <section className="py-32 bg-background">
-        <div className="container mx-auto px-6">
-          <div className="flex flex-col items-center text-center mb-24">
-             <span className="text-primary font-bold uppercase tracking-[0.5em] text-[10px] mb-4">The Process</span>
-             <h2 className="text-5xl md:text-7xl font-headline font-bold">Made by Human Hands</h2>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 items-start">
-            <div className="space-y-8 text-center md:text-left">
-               <div className="h-1 bg-primary/20 w-full mb-8">
-                  <div className="h-full bg-primary w-1/3"></div>
-               </div>
-               <h4 className="text-3xl font-headline font-bold">I. The Sourcing</h4>
-               <p className="text-muted-foreground">We wait for the exact moment of bloom. Our Jasmine Grandiflorum is picked only at 4:00 AM, when its essence is at its peak intensity.</p>
+          {/* Beliefs */}
+          <section className="py-20 md:py-28">
+            <div className="max-w-2xl">
+              <p className="t-label text-velvet">What we believe</p>
+              <h2 className="t-h1 mt-3">
+                A fragrance should feel like it was <span className="t-script text-velvet text-[1.1em]">made for you</span>
+              </h2>
             </div>
-            <div className="relative aspect-[4/5] overflow-hidden border border-primary/10">
-               <Image src={artisanImg} alt="Artisan hands" fill className="object-cover" />
+            <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-5">
+              {BELIEFS.map(({ icon: Icon, title, body }) => (
+                <div key={title} className="card-soft p-7">
+                  <span className="w-12 h-12 rounded-full bg-blush text-velvet flex items-center justify-center">
+                    <Icon className="w-5 h-5" />
+                  </span>
+                  <h3 className="font-semibold text-xl mt-6">{title}</h3>
+                  <p className="mt-2 text-ink-soft leading-relaxed">{body}</p>
+                </div>
+              ))}
             </div>
-            <div className="space-y-8 text-center md:text-right flex flex-col items-end">
-               <div className="h-1 bg-primary/20 w-full mb-8">
-                  <div className="h-full bg-primary w-full"></div>
-               </div>
-               <h4 className="text-3xl font-headline font-bold">III. The Finishing</h4>
-               <p className="text-muted-foreground">Every vessel is hand-polished and sealed with artisan wax. No two bottles are identical, just as no two memories are the same.</p>
-            </div>
-          </div>
-        </div>
-      </section>
+          </section>
 
-      {/* Why Choose Us / Values */}
-      <section className="py-32 bg-secondary/5">
-        <div className="container mx-auto px-6">
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-12">
-            <div className="p-8 border border-primary/10 bg-background space-y-6 group hover:border-primary transition-colors duration-700">
-               <Droplet className="w-10 h-10 text-primary" />
-               <h4 className="text-xl font-headline font-bold">Infinite Concentration</h4>
-               <p className="text-sm text-muted-foreground leading-relaxed">Our fragrances are &apos;Extrait de Parfum&apos;—the highest concentration possible, ensuring a sillage that lasts through the day and night.</p>
+          {/* Materials */}
+          <section className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-5 items-stretch">
+            <div className="relative rounded-[28px] md:rounded-[32px] overflow-hidden min-h-[420px] bg-sand">
+              <Image
+                src={BRAND_IMAGES.apothecary}
+                alt="Glass jars of dried herbs and spices on a workbench"
+                fill
+                sizes="(min-width: 768px) 50vw, 100vw"
+                className="object-cover"
+              />
             </div>
-            <div className="p-8 border border-primary/10 bg-background space-y-6 group hover:border-primary transition-colors duration-700">
-               <Award className="w-10 h-10 text-primary" />
-               <h4 className="text-xl font-headline font-bold">Artisan Glassware</h4>
-               <p className="text-sm text-muted-foreground leading-relaxed">Our bottles are crafted by master glassblowers in Murano and Venice, designed to be kept as heirloom objects.</p>
+            <div className="velvet-bg rounded-[28px] md:rounded-[32px] text-white p-7 md:p-12 flex flex-col justify-between gap-10">
+              <div>
+                <p className="t-label text-rose">The materials</p>
+                <h2 className="t-h1 mt-3">From the spice market to the skin</h2>
+                <p className="mt-5 text-white/75 leading-relaxed text-[1.05rem]">
+                  Oud and amber for depth, rose and jasmine for the heart, saffron and cardamom for warmth. We build each fragrance around a few materials we love and let them speak clearly.
+                </p>
+              </div>
+              <ul className="flex flex-wrap gap-2">
+                {['Oud', 'Taif rose', 'Saffron', 'Jasmine', 'Amber', 'Sandalwood', 'Vetiver', 'Bergamot'].map((n) => (
+                  <li key={n} className="glass rounded-full h-10 px-4 flex items-center text-sm">{n}</li>
+                ))}
+              </ul>
             </div>
-            <div className="p-8 border border-primary/10 bg-background space-y-6 group hover:border-primary transition-colors duration-700">
-               <Ship className="w-10 h-10 text-primary" />
-               <h4 className="text-xl font-headline font-bold">Sustainable Luxury</h4>
-               <p className="text-sm text-muted-foreground leading-relaxed">We use 100% recyclable materials and support regenerative farming in our partner floral estates.</p>
-            </div>
-            <div className="p-8 border border-primary/10 bg-background space-y-6 group hover:border-primary transition-colors duration-700">
-               <History className="text-primary w-10 h-10" />
-               <h4 className="text-xl font-headline font-bold">Bespoke Concierge</h4>
-               <p className="text-sm text-muted-foreground leading-relaxed">Exclusive access to our vault of retired scents and personalized profiling with our lead curators.</p>
-            </div>
-          </div>
-        </div>
-      </section>
+          </section>
 
-      <footer className="py-24 border-t bg-background relative overflow-hidden">
-        <div className="container mx-auto px-6 text-center space-y-12">
-           <h2 className="font-headline text-4xl font-bold luxury-text-gradient">Ready to find your signature?</h2>
-           <Link href="/shop">
-              <button className="px-16 h-16 bg-primary text-black font-bold uppercase tracking-ultra text-xs hover:bg-white transition-all duration-500">
-                Explore the Collection
-              </button>
-           </Link>
+          {/* Close */}
+          <section className="py-20 md:py-28">
+            <Link
+              href="/shop"
+              className="group relative block rounded-[28px] md:rounded-[32px] overflow-hidden min-h-[340px] bg-sand"
+            >
+              <Image src={BRAND_IMAGES.paleStones} alt="" fill sizes="100vw" className="object-cover object-[center_60%] img-zoom" />
+              <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/20 to-transparent" />
+              <div className="absolute inset-0 p-7 md:p-12 flex flex-col justify-end md:justify-center text-white max-w-lg">
+                <h2 className="t-h1">Find your signature</h2>
+                <p className="mt-3 text-white/80">Explore the collection, one family at a time.</p>
+                <span className="btn-white mt-7 self-start">
+                  Shop now <ArrowUpRight className="w-4 h-4 transition-transform group-hover:rotate-45" />
+                </span>
+              </div>
+            </Link>
+          </section>
         </div>
-      </footer>
+      </main>
+      <Footer />
     </div>
   );
 }

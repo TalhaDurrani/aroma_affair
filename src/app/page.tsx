@@ -1,260 +1,251 @@
-
 import Image from 'next/image';
 import Link from 'next/link';
+import { ArrowRight, ArrowUpRight, Banknote, PhoneCall, PackageSearch, Sparkles } from 'lucide-react';
 import { Navbar } from '@/components/layout/Navbar';
-import { Button } from '@/components/ui/button';
+import { Footer } from '@/components/layout/Footer';
+import { ProductCard } from '@/components/product/ProductCard';
 import { createClient } from '@/lib/supabase/server';
 import { getActiveProducts } from '@/lib/supabase/queries/products';
-import { ArrowRight, Minus, Quote, Globe, Award, Sparkles } from 'lucide-react';
-import data from '@/app/lib/placeholder-images.json';
-import { formatPKR } from '@/lib/utils';
-import { priceRange } from '@/lib/pricing';
+import { BRAND_IMAGES } from '@/lib/brand-images';
+import { FAMILIES, FAMILY_LABEL } from '@/lib/families';
+
+export const dynamic = 'force-dynamic';
+
+const UNFOLD = [
+  {
+    when: '0 – 15 min',
+    name: 'The opening',
+    notes: 'Bergamot · Pink pepper · Green leaves',
+    body: 'The brightest notes, and the first to leave. The introduction, not the conversation.',
+  },
+  {
+    when: '15 min – 3 h',
+    name: 'The heart',
+    notes: 'Taif rose · Jasmine · Saffron',
+    body: 'The character of the scent settles in. This is what people remember you by.',
+  },
+  {
+    when: '3 h – the next morning',
+    name: 'The base',
+    notes: 'Oud · Amber · Sandalwood · Musk',
+    body: 'Heavy, warm notes that stay close to the skin and linger on a scarf overnight.',
+  },
+];
+
+const SERVICE = [
+  { icon: Sparkles, title: 'No account needed', body: 'Order with your name, phone and address. Nothing to sign up for.' },
+  { icon: PhoneCall, title: 'A call before we ship', body: 'We phone to confirm every order, so nothing leaves that you didn’t mean to buy.' },
+  { icon: Banknote, title: 'Pay at your door', body: 'Cash on delivery anywhere in Pakistan. Gift wrapping with a note on request.' },
+  { icon: PackageSearch, title: 'Track with your code', body: 'Your tracking code appears at checkout. Paste it on Track Order any time.' },
+];
 
 export default async function HomePage() {
   const supabase = await createClient();
   const products = await getActiveProducts(supabase).catch(() => []);
-
-  const heroImg = data.placeholderImages.find(i => i.id === 'hero-bg')?.imageUrl || '';
+  const featured = products.slice(0, 8);
 
   return (
-    <div className="flex flex-col min-h-screen selection:bg-primary/30">
+    <div className="flex flex-col min-h-screen">
       <Navbar />
-      
-      {/* Immersive Hero Section */}
-      <section className="relative h-screen flex items-center justify-center overflow-hidden">
-        <div className="absolute inset-0 z-0">
-          <Image 
-            src={heroImg}
-            alt="Luxury Fragrance"
-            fill
-            className="object-cover scale-110 animate-fade-in"
-            priority
-            data-ai-hint="luxury perfume"
-          />
-          <div className="absolute inset-0 bg-black/40 backdrop-grayscale-[0.2]"></div>
-          <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-black/20"></div>
-        </div>
-        
-        <div className="relative z-10 container mx-auto px-6 text-center">
-          <div className="animate-fade-in-up space-y-6">
-            <span className="text-primary font-bold tracking-ultra uppercase text-xs block">
-              Est. 1924 • Paris • Grasse
-            </span>
-            <h2 className="text-6xl md:text-9xl font-headline font-bold mb-8 leading-[0.85] tracking-tighter">
-              SCENT <br /> 
-              <span className="luxury-text-gradient italic font-normal">Memoire</span>
-            </h2>
-            <p className="text-sm md:text-base text-white/70 mb-12 max-w-lg mx-auto font-body uppercase tracking-widest leading-relaxed">
-              Experience the silent architecture of luxury through our hundred-year heritage.
-            </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
-              <Link href="/shop">
-                <Button variant="outline" className="px-12 h-14 text-xs font-bold tracking-ultra uppercase border-primary text-primary hover:bg-primary hover:text-black transition-all duration-500 rounded-none">
-                  Discovery Collection
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
 
-      {/* Trust Bar: The Credentials */}
-      <section className="py-12 border-y border-primary/10 bg-card">
-        <div className="container mx-auto px-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 items-center opacity-60 grayscale hover:grayscale-0 transition-all duration-700">
-            <div className="flex flex-col items-center gap-2">
-              <Globe className="w-5 h-5 text-primary" />
-              <span className="text-[10px] font-bold uppercase tracking-widest">Global Concierge</span>
+      <main className="px-3 md:px-6">
+        {/* Hero: the photograph with a frosted panel over it */}
+        <section className="mx-auto max-w-[1320px] mt-3 md:mt-5">
+          <div className="relative rounded-[32px] md:rounded-[40px] overflow-hidden min-h-[640px] h-[calc(100svh-7rem)] max-h-[820px] bg-[linear-gradient(to_bottom,#2b0102_0%,#3c0a0b_50%,#582a2a_86%,#6e2e2e_100%)]">
+            {/* Square photo: fills phones; sits on the right on wider screens and fades into the ground. */}
+            <div className="absolute inset-0 md:left-auto md:w-[68%] md:[mask-image:linear-gradient(to_right,transparent,black_42%)]">
+              <Image
+                src={BRAND_IMAGES.velvetBottle}
+                alt="A red glass perfume bottle glowing on a deep red ground"
+                fill
+                priority
+                sizes="(min-width: 768px) 70vw, 100vw"
+                className="object-cover object-[35%_30%] md:object-center"
+              />
             </div>
-            <div className="flex flex-col items-center gap-2">
-              <Award className="w-5 h-5 text-primary" />
-              <span className="text-[10px] font-bold uppercase tracking-widest">Grasse Certified</span>
-            </div>
-            <div className="flex flex-col items-center gap-2">
-              <Sparkles className="w-5 h-5 text-primary" />
-              <span className="text-[10px] font-bold uppercase tracking-widest">Hand-Finished</span>
-            </div>
-            <div className="flex flex-col items-center gap-2">
-              <Award className="w-5 h-5 text-primary" />
-              <span className="text-[10px] font-bold uppercase tracking-widest">Fragrance of Year &apos;24</span>
-            </div>
-          </div>
-        </div>
-      </section>
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/10 md:from-black/30" />
 
-      {/* Editorial Product Showcase */}
-      <section className="py-32 bg-background overflow-hidden">
-        <div className="container mx-auto px-6">
-          <div className="flex flex-col mb-24 max-w-2xl">
-            <div className="flex items-center gap-4 mb-4">
-              <Minus className="w-8 h-8 text-primary" />
-              <span className="text-[10px] font-bold tracking-ultra uppercase text-primary">Curated Series</span>
+            <div className="absolute top-5 left-5 md:top-8 md:left-8 glass rounded-full h-10 px-4 flex items-center gap-2 text-white text-sm rise">
+              <span className="w-2 h-2 rounded-full bg-rose" />
+              Small-batch eaux de parfum
             </div>
-            <h3 className="text-5xl md:text-7xl font-headline font-bold mb-8 leading-tight">The Art of <br /> Olfactory Selection</h3>
-            <p className="text-muted-foreground text-lg italic">Distilled from the world&apos;s rarest resins and absolutes.</p>
-          </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-4 items-start">
-            {products[0] && (
-              <div className="md:col-span-7 space-y-8">
-                <Link href={`/product/${products[0].id}`} className="group editorial-card block aspect-[4/5] bg-muted relative">
-                  {products[0].images?.[0] && (
-                    <Image
-                      src={products[0].images[0]}
-                      alt={products[0].name}
-                      fill
-                      className="object-cover card-image transition-transform duration-1000"
-                    />
-                  )}
-                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-500"></div>
+            <div className="absolute inset-x-3 bottom-3 md:inset-x-auto md:left-8 md:bottom-8 md:w-[560px] glass rounded-[28px] p-6 md:p-9 text-white rise rise-2">
+              <h1 className="t-display">
+                Wear the <span className="t-script text-[1.12em] text-rose">memory</span> of a place.
+              </h1>
+              <p className="mt-5 text-white/80 text-[1.05rem] leading-relaxed max-w-md">
+                Oud, rose, saffron and soft woods, bottled in small runs and delivered to your door anywhere in Pakistan.
+              </p>
+              <div className="mt-7 flex items-center gap-3">
+                <Link href="/shop" className="btn-white flex-1 sm:flex-none">
+                  Shop the collection
                 </Link>
-                <div className="flex justify-between items-end">
-                  <div>
-                    <span className="text-[10px] uppercase tracking-widest text-primary font-bold">{products[0].category}</span>
-                    <h4 className="text-3xl font-headline font-bold">{products[0].name}</h4>
-                  </div>
-                  <Link href={`/product/${products[0].id}`} className="text-xs font-bold uppercase tracking-ultra hover:text-primary transition-colors">
-                    The Profile —
-                  </Link>
-                </div>
+                <a href="#unfold" aria-label="How a fragrance unfolds" className="icon-btn glass text-white w-14 h-14 hover:bg-white/25">
+                  <ArrowRight className="w-5 h-5 rotate-90" />
+                </a>
               </div>
-            )}
+            </div>
 
-            <div className="md:col-span-5 md:pt-40 space-y-24">
-              {products.slice(1, 3).map((product, idx) => (
-                <div key={product.id} className={`${idx % 2 !== 0 ? 'md:pl-20' : ''} space-y-6`}>
-                  <Link href={`/product/${product.id}`} className="group editorial-card block aspect-[3/4] bg-muted relative">
-                    {product.images?.[0] && (
-                      <Image
-                        src={product.images[0]}
-                        alt={product.name}
-                        fill
-                        className="object-cover card-image transition-transform duration-1000"
-                      />
-                    )}
-                  </Link>
-                  <div>
-                    <span className="text-[10px] uppercase tracking-widest text-primary font-bold">{product.category}</span>
-                    <h4 className="text-2xl font-headline font-bold">{product.name}</h4>
-                    <p className="text-xs text-muted-foreground mt-2 uppercase tracking-widest">{priceRange(product.variants) ? `From ${formatPKR(priceRange(product.variants)!.min)}` : 'Unavailable'}</p>
-                  </div>
-                </div>
+            <ul className="hidden lg:flex absolute right-8 bottom-8 flex-col gap-2.5 rise rise-3">
+              {['Cash on delivery', 'No account needed', 'Track with your code'].map((t) => (
+                <li key={t} className="glass rounded-full h-11 pl-2 pr-5 flex items-center gap-3 text-white text-sm">
+                  <span className="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center text-xs">✓</span>
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* The collection */}
+        <section className="mx-auto max-w-[1320px] pt-20 md:pt-28">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+            <div>
+              <p className="t-label text-velvet">The collection</p>
+              <h2 className="t-h1 mt-3">
+                Find your <span className="t-script text-velvet text-[1.1em]">signature</span>
+              </h2>
+            </div>
+            <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-3 px-3 md:mx-0 md:px-0">
+              <Link href="/shop" className="chip chip-active">All</Link>
+              {FAMILIES.map((f) => (
+                <Link key={f} href={`/shop?family=${f}`} className="chip">{FAMILY_LABEL[f]}</Link>
               ))}
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* Ingredient Spotlight */}
-      <section className="py-32 bg-secondary/5 border-y border-primary/5 overflow-hidden">
-        <div className="container mx-auto px-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-24 items-center">
-            <div className="order-2 lg:order-1 relative aspect-[16/10] bg-muted">
-               <Image 
-                src={data.placeholderImages.find(i => i.id === 'ingredient-exploration')?.imageUrl || ''} 
-                alt="Raw ingredients" 
-                fill 
-                className="object-cover grayscale hover:grayscale-0 transition-all duration-1000"
-               />
-               <div className="absolute -bottom-10 -right-10 bg-primary p-12 hidden md:block">
-                  <p className="text-black font-bold uppercase tracking-widest text-xs">Purity Above All</p>
-               </div>
-            </div>
-            <div className="order-1 lg:order-2 space-y-8">
-               <span className="text-primary font-bold uppercase tracking-ultra text-[10px]">The Components</span>
-               <h3 className="text-5xl font-headline font-bold">Uncompromising Sourcing</h3>
-               <p className="text-muted-foreground leading-relaxed text-lg">
-                 From the high-altitude lavender of Provence to the sacred sandalwood of Mysore, we source ingredients that other ateliers simply cannot access. Our process respects the season, the soil, and the soul of the plant.
-               </p>
-               <div className="flex gap-12 pt-8">
-                  <div className="space-y-2">
-                    <p className="text-primary font-bold text-3xl font-headline">0%</p>
-                    <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Synthetics</p>
-                  </div>
-                  <div className="space-y-2">
-                    <p className="text-primary font-bold text-3xl font-headline">100yr</p>
-                    <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Technique</p>
-                  </div>
-               </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* The Concierge / Service */}
-      <section className="py-32 bg-background">
-        <div className="container mx-auto px-6">
-           <div className="max-w-4xl mx-auto text-center space-y-12">
-              <h3 className="text-5xl md:text-7xl font-headline font-bold leading-tight">Discover Your <br /> Personal Signature</h3>
-              <div className="relative aspect-[21/9] w-full bg-muted mb-12">
-                 <Image 
-                  src={data.placeholderImages.find(i => i.id === 'concierge-service')?.imageUrl || ''} 
-                  alt="Concierge Service" 
-                  fill 
-                  className="object-cover"
-                 />
-                 <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
-                    <Link href="/shop">
-                      <Button variant="outline" className="h-16 px-12 text-white border-white hover:bg-white hover:text-black rounded-none uppercase tracking-ultra text-xs">
-                        Explore Collection
-                      </Button>
-                    </Link>
-                 </div>
+          {featured.length > 0 ? (
+            <>
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5">
+                {featured.map((p, i) => (
+                  <ProductCard key={p.id} product={p} priority={i < 4} />
+                ))}
               </div>
-              <p className="text-muted-foreground text-lg max-w-2xl mx-auto italic">
-                &quot;Fragrance is the most intense form of memory. Our concierge service helps you architect the legacy you leave in every room you enter.&quot;
-              </p>
-           </div>
-        </div>
-      </section>
+              {products.length > featured.length && (
+                <div className="mt-10 flex justify-center">
+                  <Link href="/shop" className="btn-outline">
+                    See all {products.length} fragrances <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="card-soft p-3 grid grid-cols-1 md:grid-cols-2 gap-3 items-center">
+              <div className="relative aspect-[4/3] md:aspect-[5/4] rounded-[22px] overflow-hidden bg-sand">
+                <Image
+                  src={BRAND_IMAGES.apothecary}
+                  alt="Glass jars of dried herbs and spices on a workbench"
+                  fill
+                  sizes="(min-width: 768px) 50vw, 100vw"
+                  className="object-cover"
+                />
+              </div>
+              <div className="p-6 md:p-12 space-y-4">
+                <span className="inline-flex h-8 px-3 rounded-full bg-blush text-velvet text-sm font-medium items-center">Coming soon</span>
+                <p className="t-h2">The first editions are still resting.</p>
+                <p className="text-ink-soft leading-relaxed max-w-md">
+                  A new perfume needs weeks to settle before it is bottled. Our opening collection will appear here soon.
+                </p>
+              </div>
+            </div>
+          )}
+        </section>
 
-      {/* Testimonials / Press */}
-      <section className="py-24 border-t border-primary/10">
-        <div className="container mx-auto px-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-16">
-            <div className="space-y-6">
-               <Quote className="w-8 h-8 text-primary/40" />
-               <p className="font-headline text-2xl font-bold leading-snug text-foreground/80">&quot;The Oud Imperial is not just a scent; it is a coronation. Truly the gold standard of modern perfumery.&quot;</p>
-               <p className="text-[10px] uppercase tracking-ultra font-bold text-primary">— Vogue Paris</p>
-            </div>
-            <div className="space-y-6">
-               <Quote className="w-8 h-8 text-primary/40" />
-               <p className="font-headline text-2xl font-bold leading-snug text-foreground/80">&quot;Atelier Aroma manages to capture the fleeting beauty of a Mediterranean dawn in Coastal Breeze.&quot;</p>
-               <p className="text-[10px] uppercase tracking-ultra font-bold text-primary">— The New York Times</p>
-            </div>
-            <div className="space-y-6">
-               <Quote className="w-8 h-8 text-primary/40" />
-               <p className="font-headline text-2xl font-bold leading-snug text-foreground/80">&quot;A century of expertise distilled into vessels that are themselves works of art. Exceptional.&quot;</p>
-               <p className="text-[10px] uppercase tracking-ultra font-bold text-primary">— Architectural Digest</p>
-            </div>
+        {/* Families as photo tiles */}
+        <section className="mx-auto max-w-[1320px] pt-20 md:pt-28">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-5">
+            <FamilyTile family="Women" image={BRAND_IMAGES.paleStones} className="md:row-span-2 aspect-[4/5] md:aspect-auto md:min-h-[640px]" line="Petals, skin and light" />
+            <FamilyTile family="Men" image={BRAND_IMAGES.stoneStill} className="aspect-[16/10]" line="Woods, leather and smoke" />
+            <FamilyTile family="Unisex" image={BRAND_IMAGES.clearSoft} className="aspect-[16/10]" line="Amber, saffron and salt" />
           </div>
-        </div>
-      </section>
+        </section>
 
-      <footer className="py-24 border-t bg-background relative overflow-hidden">
-        <div className="container mx-auto px-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-16 items-start mb-24">
-            <div className="space-y-8">
-              <h2 className="font-headline text-3xl font-bold luxury-text-gradient">AROMA AFFAIRE</h2>
-              <p className="text-xs text-muted-foreground uppercase tracking-widest leading-loose max-w-xs">
-                The essence of timelessness. Join our circle for exclusive seasonal releases.
+        {/* How a fragrance unfolds */}
+        <section id="unfold" className="mx-auto max-w-[1320px] pt-20 md:pt-28 scroll-mt-28">
+          <div className="velvet-bg rounded-[32px] md:rounded-[40px] text-white px-5 py-12 md:p-14">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end mb-10 md:mb-14">
+              <div className="lg:col-span-7">
+                <p className="t-label text-rose">A short lesson</p>
+                <h2 className="t-h1 mt-3">
+                  How a fragrance <span className="t-script text-rose text-[1.1em]">unfolds</span>
+                </h2>
+              </div>
+              <p className="lg:col-span-5 text-white/70 leading-relaxed text-[1.05rem]">
+                A perfume is not one smell but three, arriving in turn. Wear it for a whole day before you decide.
               </p>
             </div>
-            <div className="flex flex-col gap-4 text-[10px] font-bold uppercase tracking-ultra">
-              <Link href="/shop" className="hover:text-primary transition-colors">Catalog</Link>
-              <Link href="/about" className="hover:text-primary transition-colors">Heritage History</Link>
-              <Link href="/track-order" className="hover:text-primary transition-colors">Track Order</Link>
-            </div>
-            <div className="flex flex-col gap-4 text-[10px] font-bold uppercase tracking-ultra">
-              <span className="text-primary/40">Paris • London • New York • Grasse</span>
-              <span className="text-muted-foreground">© {new Date().getFullYear()} — Atelier Group</span>
-            </div>
+
+            <ol className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4">
+              {UNFOLD.map((s, i) => (
+                <li key={s.name} className="glass rounded-[24px] p-6 md:p-7 flex flex-col">
+                  <div className="flex items-center justify-between">
+                    <span className="w-10 h-10 rounded-full bg-white text-velvet font-semibold flex items-center justify-center">
+                      {i + 1}
+                    </span>
+                    <span className="h-8 px-3 rounded-full bg-white/10 text-white/80 text-xs flex items-center">{s.when}</span>
+                  </div>
+                  <h3 className="t-h2 mt-8">{s.name}</h3>
+                  <p className="mt-2 text-rose text-sm font-medium">{s.notes}</p>
+                  <p className="mt-4 text-white/70 leading-relaxed">{s.body}</p>
+                </li>
+              ))}
+            </ol>
           </div>
-          <div className="text-[12vw] font-headline font-bold text-primary/5 whitespace-nowrap leading-none select-none">
-            A R O M A • A F F A I R E
+        </section>
+
+        {/* Service */}
+        <section className="mx-auto max-w-[1320px] py-20 md:py-28">
+          <div className="text-center max-w-xl mx-auto mb-10 md:mb-14">
+            <p className="t-label text-velvet">Ordering</p>
+            <h2 className="t-h1 mt-3">Simple, from bag to door</h2>
           </div>
-        </div>
-      </footer>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5">
+            {SERVICE.map(({ icon: Icon, title, body }) => (
+              <div key={title} className="card-soft p-6 md:p-7">
+                <span className="w-12 h-12 rounded-full bg-blush text-velvet flex items-center justify-center">
+                  <Icon className="w-5 h-5" />
+                </span>
+                <h3 className="font-semibold text-lg mt-6">{title}</h3>
+                <p className="mt-2 text-ink-soft leading-relaxed text-[0.95rem]">{body}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      </main>
+
+      <Footer />
     </div>
+  );
+}
+
+function FamilyTile({
+  family,
+  image,
+  line,
+  className,
+}: {
+  family: 'Women' | 'Men' | 'Unisex';
+  image: string;
+  line: string;
+  className?: string;
+}) {
+  return (
+    <Link
+      href={`/shop?family=${family}`}
+      className={`group relative block rounded-[28px] md:rounded-[32px] overflow-hidden bg-sand ${className ?? ''}`}
+    >
+      <Image src={image} alt="" fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover img-zoom" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
+      <div className="absolute inset-x-3 bottom-3 md:inset-x-5 md:bottom-5 glass rounded-[22px] p-4 md:p-5 flex items-center justify-between text-white">
+        <div>
+          <p className="text-white/70 text-sm">{line}</p>
+          <p className="t-h2 mt-0.5">{FAMILY_LABEL[family]}</p>
+        </div>
+        <span className="icon-btn bg-white text-ink w-12 h-12 transition-transform duration-300 group-hover:rotate-45">
+          <ArrowUpRight className="w-5 h-5" />
+        </span>
+      </div>
+    </Link>
   );
 }

@@ -1,29 +1,31 @@
-
 "use client";
 
 import { useState, use, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { ArrowLeft, ShoppingBag, Check, Truck, Banknote } from 'lucide-react';
 import { Navbar } from '@/components/layout/Navbar';
-import { Button } from '@/components/ui/button';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Label } from '@/components/ui/label';
+import { Footer } from '@/components/layout/Footer';
 import { useCart } from '@/hooks/use-cart';
 import { toast } from '@/hooks/use-toast';
-import { ShoppingBag, ChevronRight, Droplet, ShieldCheck } from 'lucide-react';
-import { Product } from '@/lib/types';
-import { formatPKR } from '@/lib/utils';
+import type { Product } from '@/lib/types';
+import { formatPKR, cn } from '@/lib/utils';
 import { buyableVariants } from '@/lib/pricing';
+import { FAMILY_LABEL } from '@/lib/families';
 
 // First size the customer can actually buy (live and in stock).
 const pickDefaultVariant = (p: Product) => buyableVariants(p.variants)[0]?.id ?? '';
 
 export default function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
+  const router = useRouter();
   const [product, setProduct] = useState<Product | null>(null);
   const [selectedVariantId, setSelectedVariantId] = useState('');
   const [loading, setLoading] = useState(true);
   const [imageIndex, setImageIndex] = useState(0);
+  const [expanded, setExpanded] = useState(false);
+  const [added, setAdded] = useState(false);
   const { addItem } = useCart();
 
   useEffect(() => {
@@ -49,35 +51,40 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
 
   if (loading && !product) {
     return (
-      <div className="min-h-screen flex flex-col bg-background">
-        <Navbar />
-        <div className="flex-1 flex items-center justify-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      <Shell>
+        <div className="mx-auto max-w-[1320px] grid grid-cols-1 lg:grid-cols-2 gap-4 animate-pulse">
+          <div className="aspect-square rounded-[32px] bg-sand" />
+          <div className="rounded-[32px] bg-sand min-h-[420px]" />
         </div>
-      </div>
+      </Shell>
     );
   }
 
   if (!product) {
     return (
-      <div className="min-h-screen flex flex-col bg-background">
-        <Navbar />
-        <div className="flex-1 flex items-center justify-center uppercase tracking-widest text-sm">
-          Fragrance Not Found
+      <Shell>
+        <div className="mx-auto max-w-xl card-soft text-center px-6 py-20">
+          <p className="t-h2">This fragrance isn&rsquo;t available.</p>
+          <p className="mt-3 text-ink-soft">It may have been retired from the collection.</p>
+          <Link href="/shop" className="btn-dark btn-sm mt-8">Browse the collection</Link>
         </div>
-      </div>
+      </Shell>
     );
   }
 
   // Hidden sizes are not shown at all; sold-out sizes are shown but disabled.
-  const shownVariants = product.variants.filter(v => v.is_active);
-  const selectedVariant = buyableVariants(product.variants).find(v => v.id === selectedVariantId);
+  const shownVariants = product.variants.filter((v) => v.is_active);
+  const selectedVariant = buyableVariants(product.variants).find((v) => v.id === selectedVariantId);
   const outOfStock = buyableVariants(product.variants).length === 0;
+  const images = product.images ?? [];
+  const hero = images[imageIndex] ?? images[0];
+  const description = product.description ?? '';
+  const longDescription = description.length > 220;
 
   const handleAddToCart = () => {
     if (!selectedVariant) return;
-    const added = addItem(product, selectedVariant);
-    if (added === 0) {
+    const count = addItem(product, selectedVariant);
+    if (count === 0) {
       toast({
         variant: 'destructive',
         title: 'No more available',
@@ -85,138 +92,191 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
       });
       return;
     }
-    toast({
-      title: "Added to cart",
-      description: `${product.name} (${selectedVariant.size}) has been added.`,
-    });
+    setAdded(true);
+    setTimeout(() => setAdded(false), 1800);
+    toast({ title: 'Added to your bag', description: `${product.name}, ${selectedVariant.size}` });
   };
 
-  return (
-    <div className="min-h-screen flex flex-col">
-      <Navbar />
-      <div className="container mx-auto px-4 py-12 md:py-24">
-        <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-muted-foreground mb-12">
-          <Link href="/shop" className="hover:text-primary">Shop</Link>
-          <ChevronRight className="w-3 h-3" />
-          <span className="text-foreground">{product.name}</span>
-        </div>
+  const tiers = [
+    { label: 'Top', hint: 'first minutes', notes: product.topNotes },
+    { label: 'Heart', hint: 'the hours after', notes: product.middleNotes },
+    { label: 'Base', hint: 'into the night', notes: product.baseNotes },
+  ].filter((t) => t.notes?.length);
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
-          {/* Images */}
-          <div className="space-y-4">
-            <div className="relative aspect-square md:aspect-[4/5] overflow-hidden border bg-muted">
-              {product.images?.[imageIndex] && (
-                <Image
-                  src={product.images[imageIndex]}
-                  alt={product.name}
-                  fill
-                  className="object-cover"
-                />
+  return (
+    <Shell>
+      <div className="relative mx-auto max-w-[1320px] rounded-[32px] md:rounded-[40px] overflow-hidden velvet-bg isolate">
+        {/* The product's own photo, blurred, tints the whole stage. */}
+        {hero && (
+          <Image src={hero} alt="" fill sizes="100vw" className="object-cover scale-125 blur-3xl opacity-45 -z-10" aria-hidden="true" />
+        )}
+
+        <div className="grid grid-cols-1 lg:grid-cols-[1.08fr_1fr] gap-3 lg:gap-6 p-2 md:p-4 lg:p-6">
+          {/* Gallery */}
+          <div className="relative">
+            <div className="relative aspect-[4/5] sm:aspect-square lg:aspect-[4/5] rounded-[26px] md:rounded-[32px] overflow-hidden bg-black/20">
+              {hero ? (
+                <Image src={hero} alt={product.name} fill priority sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
+              ) : (
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <span className="t-script text-8xl text-white/20">{product.name.charAt(0)}</span>
+                </div>
               )}
-            </div>
-            <div className="grid grid-cols-3 gap-4">
-              {product.images.length > 1 && product.images.map((img, idx) => (
+
+              <div className="absolute top-3 inset-x-3 md:top-4 md:inset-x-4 flex justify-between">
                 <button
                   type="button"
-                  key={idx}
-                  onClick={() => setImageIndex(idx)}
-                  aria-label={`Show image ${idx + 1} of ${product.name}`}
-                  aria-pressed={idx === imageIndex}
-                  className={`relative aspect-square overflow-hidden border hover:border-primary ${idx === imageIndex ? 'border-primary' : ''}`}
+                  onClick={() => (window.history.length > 1 ? router.back() : router.push('/shop'))}
+                  aria-label="Back"
+                  className="icon-btn glass text-white w-12 h-12 hover:bg-white/25"
                 >
-                  <Image src={img} alt="" fill className="object-cover" />
+                  <ArrowLeft className="w-5 h-5" />
                 </button>
-              ))}
+                <Link href="/cart" aria-label="Open your bag" className="icon-btn glass text-white w-12 h-12 hover:bg-white/25">
+                  <ShoppingBag className="w-5 h-5" />
+                </Link>
+              </div>
+
+              {images.length > 1 && (
+                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 glass rounded-full p-1.5 flex gap-1.5">
+                  {images.map((img, idx) => (
+                    <button
+                      type="button"
+                      key={img + idx}
+                      onClick={() => setImageIndex(idx)}
+                      aria-label={`Show image ${idx + 1} of ${images.length}`}
+                      aria-pressed={idx === imageIndex}
+                      className={cn(
+                        'relative w-11 h-11 rounded-full overflow-hidden ring-2 transition',
+                        idx === imageIndex ? 'ring-white' : 'ring-transparent opacity-70 hover:opacity-100'
+                      )}
+                    >
+                      <Image src={img} alt="" fill sizes="44px" className="object-cover" />
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 
-          {/* Details */}
-          <div className="flex flex-col">
-            <div className="mb-8">
-              <span className="text-primary font-bold uppercase tracking-[0.2em] text-xs mb-2 block">{product.category}</span>
-              <h1 className="text-4xl md:text-6xl font-headline font-bold mb-4">{product.name}</h1>
-              <p className="text-2xl font-bold text-primary mb-6">
-                {selectedVariant ? formatPKR(selectedVariant.price) : 'Out of stock'}
-              </p>
-              <p className="text-muted-foreground text-lg leading-relaxed mb-8">{product.description}</p>
+          {/* Details: the frosted panel */}
+          <div className="glass rounded-[26px] md:rounded-[32px] text-white p-6 md:p-9 flex flex-col">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="h-8 px-3.5 rounded-full bg-white/[0.12] border border-white/15 text-sm flex items-center">
+                {FAMILY_LABEL[product.category] ?? product.category}
+              </span>
+              {product.concentration && (
+                <span className="h-8 px-3.5 rounded-full bg-white/[0.12] border border-white/15 text-sm flex items-center">
+                  {product.concentration === 'EDP' ? 'Eau de Parfum' : product.concentration === 'EDT' ? 'Eau de Toilette' : 'Parfum'}
+                </span>
+              )}
             </div>
 
-            <div className="space-y-8 mb-10">
-              {/* Variant Selection */}
-              <div>
-                <Label className="uppercase tracking-[0.2em] text-[10px] font-bold mb-4 block">Select Size</Label>
-                {shownVariants.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">This fragrance is currently unavailable.</p>
-                ) : (
-                  <RadioGroup
-                    value={selectedVariantId}
-                    onValueChange={setSelectedVariantId}
-                    className="flex flex-wrap gap-4"
-                  >
-                    {shownVariants.map((v) => {
-                      const soldOut = v.stock <= 0;
-                      return (
-                        <div key={v.id}>
-                          <RadioGroupItem value={v.id} id={v.id} disabled={soldOut} className="sr-only" />
-                          <Label
-                            htmlFor={v.id}
-                            className={`px-6 py-3 border text-sm font-bold uppercase tracking-widest transition-all ${
-                              soldOut
-                                ? 'opacity-40 line-through cursor-not-allowed'
-                                : selectedVariantId === v.id
-                                  ? 'bg-primary text-primary-foreground border-primary cursor-pointer'
-                                  : 'hover:border-primary/50 cursor-pointer'
-                            }`}
-                          >
-                            {v.size}
-                            {soldOut && <span className="sr-only"> (sold out)</span>}
-                          </Label>
-                        </div>
-                      );
-                    })}
-                  </RadioGroup>
+            <h1 className="t-h1 mt-5">{product.name}</h1>
+
+            <p className="mt-3 text-2xl font-semibold">
+              {selectedVariant ? formatPKR(selectedVariant.price) : outOfStock ? 'Sold out' : 'Choose a size'}
+              {selectedVariant && <span className="ml-2 text-base font-normal text-white/60">{selectedVariant.size}</span>}
+            </p>
+
+            {description && (
+              <div className="mt-7">
+                <h2 className="font-semibold text-lg">Description</h2>
+                <p className={cn('mt-2 text-white/75 leading-relaxed', !expanded && longDescription && 'line-clamp-3')}>
+                  {description}
+                </p>
+                {longDescription && (
+                  <button type="button" onClick={() => setExpanded((v) => !v)} className="mt-1 font-semibold text-white hover:underline underline-offset-4">
+                    {expanded ? 'Read less' : 'Read more'}
+                  </button>
                 )}
               </div>
+            )}
 
-              {/* Fragrance Notes */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-8 border-t">
-                <div className="space-y-2">
-                  <Label className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Top Notes</Label>
-                  <p className="text-sm font-medium">{product.topNotes.join(', ')}</p>
+            <div className="mt-7">
+              <h2 className="font-semibold text-lg">
+                Select size
+                {selectedVariant && <span className="font-normal text-white/60"> : {selectedVariant.size}</span>}
+              </h2>
+              {shownVariants.length === 0 ? (
+                <p className="mt-2 text-white/70">This fragrance is currently unavailable.</p>
+              ) : (
+                <div role="radiogroup" aria-label="Size" className="mt-3 flex flex-wrap gap-2">
+                  {shownVariants.map((v) => {
+                    const soldOut = v.stock <= 0;
+                    const active = selectedVariantId === v.id;
+                    return (
+                      <button
+                        key={v.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        disabled={soldOut}
+                        onClick={() => setSelectedVariantId(v.id)}
+                        className={cn(
+                          'h-12 min-w-[5.5rem] px-5 rounded-full border text-[0.95rem] font-medium transition-colors flex flex-col items-center justify-center leading-tight',
+                          active ? 'bg-white text-ink border-white' : 'border-white/25 text-white hover:border-white/60',
+                          soldOut && 'opacity-40 line-through cursor-not-allowed'
+                        )}
+                      >
+                        {v.size}
+                        {soldOut && <span className="sr-only"> (sold out)</span>}
+                      </button>
+                    );
+                  })}
                 </div>
-                <div className="space-y-2">
-                  <Label className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Middle Notes</Label>
-                  <p className="text-sm font-medium">{product.middleNotes.join(', ')}</p>
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Base Notes</Label>
-                  <p className="text-sm font-medium">{product.baseNotes.join(', ')}</p>
-                </div>
-              </div>
+              )}
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-4 mt-auto">
-              <Button
-                size="lg"
-                className="flex-1 h-14 rounded-none uppercase tracking-widest font-bold"
+            {tiers.length > 0 && (
+              <div className="mt-7">
+                <h2 className="font-semibold text-lg">The notes</h2>
+                <dl className="mt-3 space-y-2">
+                  {tiers.map((t) => (
+                    <div key={t.label} className="rounded-2xl bg-white/[0.07] border border-white/10 px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+                      <dt className="sm:w-48 shrink-0">
+                        <span className="font-semibold">{t.label}</span>
+                        <span className="text-white/50 text-sm"> · {t.hint}</span>
+                      </dt>
+                      <dd className="flex flex-wrap gap-1.5">
+                        {t.notes.map((n) => (
+                          <span key={n} className="h-7 px-3 rounded-full bg-white/[0.12] text-sm flex items-center">{n}</span>
+                        ))}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
+
+            <div className="mt-8 lg:mt-auto lg:pt-8">
+              <button
+                type="button"
                 onClick={handleAddToCart}
                 disabled={!selectedVariant}
+                className="btn-white w-full h-[3.75rem] text-base"
               >
-                <ShoppingBag className="w-5 h-5 mr-2" /> {outOfStock ? 'Out of Stock' : 'Add to Shopping Bag'}
-              </Button>
-            </div>
-
-            <div className="mt-8 grid grid-cols-2 gap-4">
-              <div className="flex items-center gap-2 text-[10px] uppercase tracking-widest font-bold text-muted-foreground">
-                <ShieldCheck className="w-4 h-4 text-primary" /> Genuine Product
-              </div>
-              <div className="flex items-center gap-2 text-[10px] uppercase tracking-widest font-bold text-muted-foreground">
-                <Droplet className="w-4 h-4 text-primary" /> Artisan Fragrance
+                {added ? <Check className="w-5 h-5" /> : <ShoppingBag className="w-5 h-5" />}
+                {outOfStock ? 'Sold out' : added ? 'Added to your bag' : 'Add to bag'}
+              </button>
+              <div className="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-white/65">
+                <span className="flex items-center gap-2"><Banknote className="w-4 h-4" /> Cash on delivery</span>
+                <span className="flex items-center gap-2"><Truck className="w-4 h-4" /> Delivered across Pakistan</span>
               </div>
             </div>
           </div>
         </div>
       </div>
+    </Shell>
+  );
+}
+
+function Shell({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Navbar />
+      <main className="px-3 md:px-6 pt-3 md:pt-5 pb-16 md:pb-24 flex-1">{children}</main>
+      <Footer />
     </div>
   );
 }
