@@ -6,7 +6,7 @@ import { requireAdmin } from '@/lib/supabase/auth';
 import { clientIp, rateLimit } from '@/lib/rate-limit';
 
 // At most 5 order attempts per IP per 10 minutes.
-const ORDER_ATTEMPTS_PER_WINDOW = 5;
+const ORDER_ATTEMPTS_PER_WINDOW = 10;
 const ORDER_WINDOW_MS = 10 * 60 * 1000;
 
 const ALLOWED_STATUSES: OrderStatus[] = [
@@ -45,13 +45,6 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  if (!rateLimit(`order:${clientIp(request)}`, ORDER_ATTEMPTS_PER_WINDOW, ORDER_WINDOW_MS)) {
-    return NextResponse.json(
-      { error: 'Too many order attempts. Please wait a few minutes and try again.' },
-      { status: 429 }
-    );
-  }
-
   try {
     const supabase = await createClient();
     const body = await request.json();
@@ -73,6 +66,15 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { error: 'Missing required shipping fields' },
         { status: 400 }
+      );
+    }
+
+    // Only attempts that reach the database count towards the limit, so a
+    // shopper fixing a typo in the form is never locked out.
+    if (!rateLimit(`order:${clientIp(request)}`, ORDER_ATTEMPTS_PER_WINDOW, ORDER_WINDOW_MS)) {
+      return NextResponse.json(
+        { error: 'Too many order attempts from this connection. Please wait 10 minutes and try again.' },
+        { status: 429 }
       );
     }
 

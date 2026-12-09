@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-import { getProductWithVariants, setProductActive } from '@/lib/supabase/queries/products';
+import { getProductWithVariants, updateProductFlags, setProductActive } from '@/lib/supabase/queries/products';
 import { requireAdmin } from '@/lib/supabase/auth';
 import { parseProductInput, saveVariants } from '@/lib/supabase/queries/admin-products';
 
@@ -45,7 +45,10 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
   }
 }
 
-/** Admin: show or hide a product in the store. Body: { is_active: boolean } */
+/**
+ * Admin: show or hide a product, or mark it sold out.
+ * Body: { is_active?: boolean, sold_out?: boolean } (at least one).
+ */
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const guard = await requireAdmin();
   if (!guard.ok) return guard.response;
@@ -53,10 +56,13 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   try {
     const { id } = await params;
     const body = await request.json();
-    if (typeof body.is_active !== 'boolean') {
-      return NextResponse.json({ error: 'is_active must be true or false' }, { status: 400 });
+    const patch: { is_active?: boolean; sold_out?: boolean } = {};
+    if (typeof body.is_active === 'boolean') patch.is_active = body.is_active;
+    if (typeof body.sold_out === 'boolean') patch.sold_out = body.sold_out;
+    if (Object.keys(patch).length === 0) {
+      return NextResponse.json({ error: 'Send is_active or sold_out as true or false' }, { status: 400 });
     }
-    await setProductActive(guard.supabase, id, body.is_active);
+    await updateProductFlags(guard.supabase, id, patch);
     return NextResponse.json({ success: true });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });

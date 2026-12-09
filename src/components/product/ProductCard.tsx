@@ -9,6 +9,7 @@ import { formatPKR, cn } from '@/lib/utils';
 import { priceRange, buyableVariants } from '@/lib/pricing';
 import { FAMILY_LABEL } from '@/lib/families';
 import { useCart } from '@/hooks/use-cart';
+import { formatSize, concentrationName } from '@/lib/product-display';
 import { toast } from '@/hooks/use-toast';
 
 /**
@@ -30,7 +31,7 @@ export function ProductCard({
   const { addItem } = useCart();
   const [justAdded, setJustAdded] = useState(false);
   const range = priceRange(product.variants);
-  const buyable = buyableVariants(product.variants);
+  const buyable = buyableVariants(product.variants, product.sold_out);
   const quickVariant = [...buyable].sort((a, b) => a.price - b.price)[0];
   const [first, second] = product.images ?? [];
 
@@ -40,12 +41,12 @@ export function ProductCard({
     if (!quickVariant) return;
     const added = addItem(product, quickVariant);
     if (added === 0) {
-      toast({ variant: 'destructive', title: 'No more in stock', description: `All available ${product.name} is already in your bag.` });
+      toast({ variant: 'destructive', title: 'Already in your bag', description: `You have all we can send of ${product.name} right now.` });
       return;
     }
     setJustAdded(true);
     setTimeout(() => setJustAdded(false), 1600);
-    toast({ title: 'Added to your bag', description: `${product.name}, ${quickVariant.size}` });
+    toast({ title: 'Added to your bag', description: `${product.name}, ${formatSize(quickVariant.size)}` });
   };
 
   return (
@@ -78,7 +79,7 @@ export function ProductCard({
           <button
             type="button"
             onClick={quickAdd}
-            aria-label={`Add ${product.name}, ${quickVariant.size}, to bag`}
+            aria-label={`Add ${product.name}, ${formatSize(quickVariant.size)}, to bag`}
             className={cn(
               'icon-btn absolute top-2.5 right-2.5 shadow-md',
               justAdded ? 'bg-velvet text-white' : 'bg-white/90 backdrop-blur text-ink hover:bg-white'
@@ -94,7 +95,7 @@ export function ProductCard({
 
         {product.concentration && (
           <span className="absolute bottom-2.5 left-2.5 h-7 px-3 rounded-full bg-black/35 backdrop-blur-md text-white text-[11px] font-medium flex items-center">
-            {product.concentration}
+            {concentrationName(product.concentration)}
           </span>
         )}
       </div>

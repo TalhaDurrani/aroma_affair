@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Product, ProductVariant } from '@/lib/types';
+import { variantImage } from '@/lib/product-display';
 
 export interface CartItem {
   id: string; // productId + variantId
@@ -91,7 +92,7 @@ export function useCart() {
           price: variant.price,
           quantity: toAdd,
           stock: variant.stock,
-          image: product.images[0] ?? '',
+          image: variantImage(product, variant) ?? '',
         },
       ]);
     }
@@ -128,13 +129,19 @@ export function useCart() {
     const next: CartItem[] = [];
     for (const item of readCart()) {
       const live = variants.get(item.variantId);
-      if (!live || !live.variant.is_active || live.variant.stock <= 0) {
+      if (!live || live.product.sold_out || !live.variant.is_active || live.variant.stock <= 0) {
         changed.push(`${item.name} (${item.size})`);
         continue;
       }
       const quantity = Math.min(item.quantity, live.variant.stock);
       if (quantity < item.quantity) changed.push(`${item.name} (${item.size})`);
-      next.push({ ...item, price: live.variant.price, stock: live.variant.stock, quantity });
+      next.push({
+        ...item,
+        price: live.variant.price,
+        stock: live.variant.stock,
+        image: variantImage(live.product, live.variant) ?? item.image,
+        quantity,
+      });
     }
     saveCart(next);
     return changed;

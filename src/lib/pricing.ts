@@ -40,7 +40,8 @@ export function computeTotals(opts: {
 }
 
 /** Variants a shopper can buy right now. */
-export function buyableVariants(variants: ProductVariant[] | undefined): ProductVariant[] {
+export function buyableVariants(variants: ProductVariant[] | undefined, soldOut = false): ProductVariant[] {
+  if (soldOut) return [];
   return (variants ?? []).filter((v) => v.is_active && v.stock > 0);
 }
 

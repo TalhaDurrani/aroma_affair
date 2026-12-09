@@ -51,6 +51,22 @@ function explain(message: string): string {
   return message;
 }
 
+
+/** Check, shrink and upload one photo; returns its public URL. Throws a readable error. */
+export async function uploadProductPhoto(file: File): Promise<string> {
+  if (!ACCEPTED.includes(file.type)) throw new Error('Use a JPG, PNG or WebP photo.');
+  if (file.size > MAX_INPUT_BYTES) throw new Error('Photos up to 25 MB are accepted.');
+  const { blob, ext } = await compress(file);
+  const path = `products/${new Date().getFullYear()}/${crypto.randomUUID()}.${ext}`;
+  const { error } = await supabase.storage.from(BUCKET).upload(path, blob, {
+    contentType: blob.type,
+    cacheControl: '31536000',
+    upsert: false,
+  });
+  if (error) throw new Error(explain(error.message));
+  return supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+}
+
 /**
  * Product photos: drop or choose files (several at once), or paste an
  * image. Photos are resized and compressed in the browser, uploaded to
@@ -109,17 +125,9 @@ export function ImageUploader({
         const preview = URL.createObjectURL(file);
         setPending((p) => [...p, { id, preview, name: file.name }]);
         try {
-          const { blob, ext } = await compress(file);
-          const path = `products/${new Date().getFullYear()}/${id}.${ext}`;
-          const { error } = await supabase.storage.from(BUCKET).upload(path, blob, {
-            contentType: blob.type,
-            cacheControl: '31536000',
-            upsert: false,
-          });
-          if (error) throw new Error(explain(error.message));
-          const { data } = supabase.storage.from(BUCKET).getPublicUrl(path);
+          const url = await uploadProductPhoto(file);
           // Update the ref at once so uploads finishing together don't overwrite each other.
-          latest.current = [...latest.current, data.publicUrl];
+          latest.current = [...latest.current, url];
           onChange(latest.current);
         } catch (e: any) {
           toast({ variant: 'destructive', title: `${file.name} did not upload`, description: e?.message ?? 'Please try again.' });
@@ -304,6 +312,88 @@ export function ImageUploader({
           </button>
         )
       )}
+    </div>
+  );
+}
+
+/**
+ * One optional photo for a single size (e.g. the 100 ml bottle). Empty
+ * means the shop shows the product's main photo, previewed faintly here.
+ */
+export function SizePhoto({
+  value,
+  fallback,
+  onChange,
+  onBusyChange,
+  label,
+}: {
+  value: string;
+  fallback?: string;
+  onChange: (url: string) => void;
+  onBusyChange?: (busy: boolean) => void;
+  label: string;
+}) {
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => onBusyChange?.(busy), [busy, onBusyChange]);
+
+  const pick = async (file?: File) => {
+    if (!file) return;
+    setBusy(true);
+    try {
+      onChange(await uploadProductPhoto(file));
+    } catch (e: any) {
+      toast({ variant: 'destructive', title: 'Photo did not upload', description: e?.message ?? 'Please try again.' });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const shown = value || fallback;
+  return (
+    <div className="flex items-center gap-3">
+      <button
+        type="button"
+        onClick={() => input.current?.click()}
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => {
+          e.preventDefault();
+          pick(e.dataTransfer.files[0]);
+        }}
+        aria-label={value ? `Change the photo for ${label}` : `Add a photo for ${label}`}
+        className={cn(
+          'relative w-16 h-16 shrink-0 rounded-2xl overflow-hidden bg-white border-2 transition-colors',
+          value ? 'border-velvet' : 'border-dashed border-ink/15 hover:border-velvet/50'
+        )}
+      >
+        {shown && <Image src={shown} alt="" fill sizes="64px" className={cn('object-cover', !value && 'opacity-35')} unoptimized />}
+        <span className="absolute inset-0 flex items-center justify-center">
+          {busy ? <Loader2 className="w-4 h-4 animate-spin text-ink" /> : !value && <ImagePlus className="w-4 h-4 text-ink" />}
+        </span>
+      </button>
+      <div className="min-w-0 text-sm">
+        <p className="font-medium">{value ? 'Own photo' : 'Uses the main photo'}</p>
+        <div className="flex gap-3 text-ink-soft">
+          <button type="button" onClick={() => input.current?.click()} className="hover:text-velvet underline-offset-4 hover:underline">
+            {value ? 'Change' : 'Add a photo for this size'}
+          </button>
+          {value && (
+            <button type="button" onClick={() => onChange('')} className="hover:text-velvet underline-offset-4 hover:underline">
+              Remove
+            </button>
+          )}
+        </div>
+      </div>
+      <input
+        ref={input}
+        type="file"
+        accept={ACCEPTED.join(',')}
+        hidden
+        onChange={(e) => {
+          pick(e.target.files?.[0]);
+          e.target.value = '';
+        }}
+      />
     </div>
   );
 }

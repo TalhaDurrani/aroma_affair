@@ -21,6 +21,7 @@ import { formatPKR } from '@/lib/utils';
 import { computeTotals } from '@/lib/pricing';
 import { useStoreSettings } from '@/hooks/use-store-settings';
 import { useCartSync } from '@/hooks/use-cart-sync';
+import { formatSize } from '@/lib/product-display';
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -261,7 +262,7 @@ export default function CheckoutPage() {
                     </span>
                     <span className="flex-1 min-w-0">
                       <span className="block font-medium truncate">{item.name}</span>
-                      <span className="block text-sm text-ink-soft">{item.size}</span>
+                      <span className="block text-sm text-ink-soft">{formatSize(item.size)}</span>
                     </span>
                     <span className="font-medium">{formatPKR(item.price * item.quantity)}</span>
                   </li>

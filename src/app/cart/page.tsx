@@ -10,6 +10,7 @@ import { formatPKR } from '@/lib/utils';
 import { computeTotals } from '@/lib/pricing';
 import { useStoreSettings } from '@/hooks/use-store-settings';
 import { useCartSync } from '@/hooks/use-cart-sync';
+import { formatSize } from '@/lib/product-display';
 
 export default function CartPage() {
   const { cart, removeItem, updateQuantity, syncWithProducts, total, itemsCount, isLoaded } = useCart();
@@ -60,7 +61,7 @@ export default function CartPage() {
                             <Link href={`/product/${item.productId}`} className="font-semibold text-lg leading-tight hover:text-velvet truncate block">
                               {item.name}
                             </Link>
-                            <p className="text-sm text-ink-soft mt-0.5">{item.size} · {formatPKR(item.price)}</p>
+                            <p className="text-sm text-ink-soft mt-0.5">{formatSize(item.size)} · {formatPKR(item.price)}</p>
                           </div>
                           <button
                             type="button"
@@ -96,7 +97,7 @@ export default function CartPage() {
                           </div>
                           <p className="font-semibold text-lg">{formatPKR(item.price * item.quantity)}</p>
                         </div>
-                        {atMax && <p className="mt-1.5 text-xs text-ink-soft">That&rsquo;s all we have in stock.</p>}
+                        {atMax && <p className="mt-1.5 text-xs text-ink-soft">That&rsquo;s the most you can order right now.</p>}
                       </div>
                     </li>
                   );

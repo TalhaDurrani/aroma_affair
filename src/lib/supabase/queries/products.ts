@@ -14,6 +14,7 @@ interface ProductRow {
   middleNotes: string[];
   baseNotes: string[];
   is_active: boolean;
+  sold_out: boolean | null;
   created_at: string;
 }
 
@@ -25,6 +26,7 @@ interface VariantRow {
   stock: number;
   sku: string | null;
   is_active: boolean;
+  image_url: string | null;
 }
 
 // ─── Mappers ──────────────────────────────────────────────────────────────────
@@ -38,6 +40,7 @@ function mapVariant(row: VariantRow): ProductVariant {
     stock: row.stock,
     sku: row.sku ?? undefined,
     is_active: row.is_active,
+    image_url: row.image_url ?? undefined,
   };
 }
 
@@ -53,6 +56,7 @@ function mapProduct(row: ProductRow, variants: VariantRow[]): Product {
     middleNotes: row.middleNotes ?? [],
     baseNotes: row.baseNotes ?? [],
     is_active: row.is_active,
+    sold_out: row.sold_out ?? false,
     createdAt: row.created_at,
     variants: variants.map(mapVariant),
   };
@@ -69,8 +73,8 @@ export async function getActiveProducts(supabase: SupabaseClient): Promise<Produ
     .from('products')
     .select(
       `id, name, description, category, concentration, images,
-       "topNotes", "middleNotes", "baseNotes", is_active, created_at,
-       product_variants (id, "productId", size, price, stock, sku, is_active)`
+       "topNotes", "middleNotes", "baseNotes", is_active, sold_out, created_at,
+       product_variants (id, "productId", size, price, stock, sku, is_active, image_url)`
     )
     .eq('is_active', true)
     .order('created_at', { ascending: false });
@@ -95,8 +99,8 @@ export async function getProductWithVariants(
     .from('products')
     .select(
       `id, name, description, category, concentration, images,
-       "topNotes", "middleNotes", "baseNotes", is_active, created_at,
-       product_variants (id, "productId", size, price, stock, sku, is_active)`
+       "topNotes", "middleNotes", "baseNotes", is_active, sold_out, created_at,
+       product_variants (id, "productId", size, price, stock, sku, is_active, image_url)`
     )
     .eq('id', id)
     .single();
@@ -121,8 +125,8 @@ export async function getAllProductsAdmin(supabase: SupabaseClient): Promise<Pro
     .from('products')
     .select(
       `id, name, description, category, concentration, images,
-       "topNotes", "middleNotes", "baseNotes", is_active, created_at,
-       product_variants (id, "productId", size, price, stock, sku, is_active)`
+       "topNotes", "middleNotes", "baseNotes", is_active, sold_out, created_at,
+       product_variants (id, "productId", size, price, stock, sku, is_active, image_url)`
     )
     .order('created_at', { ascending: false });
 
@@ -154,6 +158,16 @@ export async function softDeleteProduct(
  * Set the `is_active` flag on a product to an explicit value.
  * Use `true` to re-activate a previously soft-deleted product.
  */
+/** Update a product's on/off flags: shown in the shop, and sold out. */
+export async function updateProductFlags(
+  supabase: SupabaseClient,
+  id: string,
+  patch: { is_active?: boolean; sold_out?: boolean }
+): Promise<void> {
+  const { error } = await supabase.from('products').update(patch).eq('id', id);
+  if (error) throw error;
+}
+
 export async function setProductActive(
   supabase: SupabaseClient,
   id: string,

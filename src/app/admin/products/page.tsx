@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Plus, Pencil, Loader2, Search, X, ImagePlus, FlaskConical, Eye, EyeOff } from 'lucide-react';
@@ -12,13 +12,17 @@ import { priceRange } from '@/lib/pricing';
 import { FAMILY_LABEL } from '@/lib/families';
 import { GlassSelect } from '@/components/ui/glass-select';
 import { AdminHeader } from '@/components/admin/AdminShell';
-import { ImageUploader } from '@/components/admin/ImageUploader';
+import { ImageUploader, SizePhoto } from '@/components/admin/ImageUploader';
+import { formatSize, CONCENTRATION_INFO } from '@/lib/product-display';
 
 const LOW_STOCK_UNITS = 3;
 
 // Price and stock are typed by the admin; nothing is pre-filled.
-type VariantForm = { id?: string; size: string; price: string; stock: string; sku: string; is_active: boolean };
-const newVariant = (): VariantForm => ({ size: '', price: '', stock: '', sku: '', is_active: true });
+type VariantForm = { id?: string; size: string; price: string; stock: string; sku: string; is_active: boolean; image_url: string };
+const newVariant = (): VariantForm => ({ size: '', price: '', stock: '', sku: '', is_active: true, image_url: '' });
+// The size field holds just the number of ml; anything else (e.g. "Gift set") is kept as typed.
+const sizeToForm = (size: string) => size.trim().replace(/\s*ml$/i, '');
+const sizeFromForm = (size: string) => (/^\d+(\.\d+)?$/.test(size.trim()) ? `${size.trim()} ml` : size.trim());
 
 type Filter = 'all' | 'live' | 'hidden' | 'low';
 const FILTERS: { value: Filter; label: string }[] = [
@@ -98,6 +102,24 @@ function Products() {
     live: products.filter((p) => p.is_active).length,
     hidden: products.filter((p) => !p.is_active).length,
     low: products.filter(isLow).length,
+  };
+
+  const setSoldOut = async (product: Product, soldOut: boolean) => {
+    try {
+      const res = await fetch(`/api/products/${product.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sold_out: soldOut }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || 'Could not update the product.');
+      }
+      toast({ title: soldOut ? 'Marked sold out' : 'Back in stock', description: product.name });
+      setProducts((list) => list.map((p) => (p.id === product.id ? { ...p, sold_out: soldOut } : p)));
+    } catch (error: any) {
+      toast({ variant: 'destructive', title: 'Not saved', description: error.message });
+    }
   };
 
   const setActive = async (product: Product, active: boolean) => {
@@ -180,7 +202,7 @@ function Products() {
         ) : (
           <div data-stagger className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 md:gap-4">
             {shown.map((p) => (
-              <ProductTile key={p.id} product={p} onEdit={() => setEditor({ open: true, product: p })} onToggle={(v) => setActive(p, v)} />
+              <ProductTile key={p.id} product={p} onEdit={() => setEditor({ open: true, product: p })} onToggle={(v) => setActive(p, v)} onSoldOut={(v) => setSoldOut(p, v)} />
             ))}
           </div>
         )}
@@ -205,7 +227,17 @@ function Products() {
   );
 }
 
-function ProductTile({ product: p, onEdit, onToggle }: { product: Product; onEdit: () => void; onToggle: (active: boolean) => void }) {
+function ProductTile({
+  product: p,
+  onEdit,
+  onToggle,
+  onSoldOut,
+}: {
+  product: Product;
+  onEdit: () => void;
+  onToggle: (active: boolean) => void;
+  onSoldOut: (soldOut: boolean) => void;
+}) {
   const range = priceRange(p.variants);
   const maxStock = Math.max(10, ...p.variants.map((v) => v.stock));
   return (
@@ -218,8 +250,11 @@ function ProductTile({ product: p, onEdit, onToggle }: { product: Product; onEdi
         )}
         <span className="absolute top-3 left-3 flex gap-1.5">
           <span className="glass-light rounded-full h-7 px-3 text-xs font-semibold flex items-center">{FAMILY_LABEL[p.category]}</span>
-          <span className="glass-light rounded-full h-7 px-3 text-xs font-semibold flex items-center">{p.concentration}</span>
+          {p.concentration && <span className="glass-light rounded-full h-7 px-3 text-xs font-semibold flex items-center">{CONCENTRATION_INFO[p.concentration]?.name ?? p.concentration}</span>}
         </span>
+        {p.sold_out && p.is_active && (
+          <span className="absolute top-3 right-3 rounded-full h-7 px-3 text-xs font-semibold flex items-center bg-velvet text-white">Sold out</span>
+        )}
         {!p.is_active && (
           <span className="absolute top-3 right-3 rounded-full h-7 px-3 text-xs font-semibold flex items-center gap-1 bg-ink text-white">
             <EyeOff className="w-3 h-3" /> Hidden
@@ -239,7 +274,7 @@ function ProductTile({ product: p, onEdit, onToggle }: { product: Product; onEdi
           {p.variants.map((v) => (
             <li key={v.id} className={cn('text-sm', !v.is_active && 'opacity-45')}>
               <div className="flex justify-between">
-                <span className={cn('font-medium', !v.is_active && 'line-through')}>{v.size} <span className="text-ink-soft font-normal">· {formatPKR(v.price)}</span></span>
+                <span className={cn('font-medium', !v.is_active && 'line-through')}>{formatSize(v.size)} <span className="text-ink-soft font-normal">· {formatPKR(v.price)}</span></span>
                 <span className={cn('tabular-nums', v.stock === 0 ? 'text-velvet font-semibold' : v.stock <= LOW_STOCK_UNITS ? 'text-velvet' : 'text-ink-soft')}>
                   {v.stock === 0 ? 'Sold out' : `${v.stock} left`}
                 </span>
@@ -254,7 +289,18 @@ function ProductTile({ product: p, onEdit, onToggle }: { product: Product; onEdi
           ))}
         </ul>
 
-        <div className="mt-5 flex items-center gap-2">
+        <label className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-sand/70 px-3.5 py-2.5 cursor-pointer select-none">
+          <span className="text-sm">
+            <span className="font-semibold">Sold out</span>
+            <span className="block text-xs text-ink-soft">{p.sold_out ? 'Shown in the shop, can\u2019t be ordered' : 'Customers can order it'}</span>
+          </span>
+          <input type="checkbox" role="switch" checked={p.sold_out} onChange={(e) => onSoldOut(e.target.checked)} className="peer sr-only" />
+          <span className={cn('relative w-11 h-6 shrink-0 rounded-full transition-colors peer-focus-visible:ring-4 peer-focus-visible:ring-velvet/15', p.sold_out ? 'bg-velvet' : 'bg-ink/20')}>
+            <span className={cn('absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform', p.sold_out && 'translate-x-5')} />
+          </span>
+        </label>
+
+        <div className="mt-3 flex items-center gap-2">
           <button type="button" onClick={onEdit} className="btn-outline btn-sm h-11 flex-1">
             <Pencil className="w-4 h-4" /> Edit
           </button>
@@ -347,11 +393,26 @@ function ProductEditor({ product, onCancel, onSaved }: { product: Product | null
   const [baseNotes, setBaseNotes] = useState<string[]>(product?.baseNotes ?? []);
   const [variants, setVariants] = useState<VariantForm[]>(
     product?.variants.length
-      ? product.variants.map((v) => ({ id: v.id, size: v.size, price: String(v.price), stock: String(v.stock), sku: v.sku || '', is_active: v.is_active !== false }))
+      ? product.variants.map((v) => ({ id: v.id, size: sizeToForm(v.size), price: String(v.price), stock: String(v.stock), sku: v.sku || '', is_active: v.is_active !== false, image_url: v.image_url ?? '' }))
       : [newVariant()]
   );
+  const [soldOut, setSoldOut] = useState(product?.sold_out ?? false);
   const [saving, setSaving] = useState(false);
+  // Save waits while any photo (main or per size) is still uploading.
   const [uploading, setUploading] = useState(false);
+  const busyMap = useRef<Record<string, boolean>>({});
+  const busyFor = useMemo(() => {
+    const cache = new Map<string, (busy: boolean) => void>();
+    return (key: string) => {
+      if (!cache.has(key)) {
+        cache.set(key, (busy) => {
+          busyMap.current[key] = busy;
+          setUploading(Object.values(busyMap.current).some(Boolean));
+        });
+      }
+      return cache.get(key)!;
+    };
+  }, []);
 
   const setVariant = (i: number, patch: Partial<VariantForm>) =>
     setVariants((list) => list.map((v, idx) => (idx === i ? { ...v, ...patch } : v)));
@@ -372,9 +433,11 @@ function ProductEditor({ product, onCancel, onSaved }: { product: Product | null
       topNotes,
       middleNotes,
       baseNotes,
+      sold_out: soldOut,
       variants: variants.map((v) => ({
         id: v.id,
-        size: v.size.trim(),
+        size: sizeFromForm(v.size),
+        image_url: v.image_url || null,
         price: v.price.trim(),
         stock: v.stock.trim(),
         sku: v.sku || null,
@@ -431,21 +494,31 @@ function ProductEditor({ product, onCancel, onSaved }: { product: Product | null
                 id="p-conc"
                 value={concentration}
                 onValueChange={setConcentration}
-                options={[
-                  { value: 'EDP', label: 'EDP', hint: 'Eau de Parfum' },
-                  { value: 'EDT', label: 'EDT', hint: 'Eau de Toilette' },
-                  { value: 'Parfum', label: 'Parfum', hint: 'Extrait' },
-                ]}
+                options={(['Parfum', 'EDP', 'EDT'] as const).map((c) => ({
+                  value: c,
+                  label: CONCENTRATION_INFO[c].name,
+                  hint: CONCENTRATION_INFO[c].easy,
+                }))}
               />
             </Field>
           </div>
+          <label className="flex items-center justify-between gap-4 rounded-2xl bg-sand/70 px-4 py-3 cursor-pointer select-none">
+            <span>
+              <span className="font-semibold">Sold out</span>
+              <span className="block text-sm text-ink-soft">Turn on when you have none to send. It stays in the shop, marked Sold out.</span>
+            </span>
+            <input type="checkbox" role="switch" checked={soldOut} onChange={(e) => setSoldOut(e.target.checked)} className="peer sr-only" />
+            <span className={cn('relative w-11 h-6 shrink-0 rounded-full transition-colors peer-focus-visible:ring-4 peer-focus-visible:ring-velvet/15', soldOut ? 'bg-velvet' : 'bg-ink/20')}>
+              <span className={cn('absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform', soldOut && 'translate-x-5')} />
+            </span>
+          </label>
           <Field label="Description" htmlFor="p-desc" hint="Two or three sentences. Customers see the first lines, then “Read more”.">
             <textarea id="p-desc" required value={description} onChange={(e) => setDescription(e.target.value)} rows={4} className="input-soft" />
           </Field>
         </Section>
 
         <Section step={2} title="Photos">
-          <ImageUploader value={images} onChange={setImages} onBusyChange={setUploading} />
+          <ImageUploader value={images} onChange={setImages} onBusyChange={busyFor('main')} />
         </Section>
 
         <Section step={3} title="The notes">
@@ -459,7 +532,12 @@ function ProductEditor({ product, onCancel, onSaved }: { product: Product | null
             <div key={v.id ?? `new-${i}`} className={cn('rounded-[22px] bg-sand/60 p-3 sm:p-4', !v.is_active && 'opacity-60')}>
               <div className="grid grid-cols-2 sm:grid-cols-[1fr_1.2fr_1fr] gap-3">
                 <Field label="Size" htmlFor={`v-size-${i}`}>
-                  <input id={`v-size-${i}`} required value={v.size} onChange={(e) => setVariant(i, { size: e.target.value })} placeholder="50 ml" className="input-soft h-12" />
+                  <div className="relative">
+                    <input id={`v-size-${i}`} required value={v.size} onChange={(e) => setVariant(i, { size: e.target.value })} placeholder="50" inputMode="decimal" className="input-soft h-12 pr-11" />
+                    {/^\d+(\.\d+)?$/.test(v.size.trim()) || !v.size ? (
+                      <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-ink-soft">ml</span>
+                    ) : null}
+                  </div>
                 </Field>
                 <Field label="Price" htmlFor={`v-price-${i}`}>
                   <div className="relative">
@@ -470,6 +548,15 @@ function ProductEditor({ product, onCancel, onSaved }: { product: Product | null
                 <Field label="In stock" htmlFor={`v-stock-${i}`}>
                   <input id={`v-stock-${i}`} required type="number" inputMode="numeric" min={0} step={1} value={v.stock} onChange={(e) => setVariant(i, { stock: e.target.value })} className="input-soft h-12" />
                 </Field>
+              </div>
+              <div className="mt-3">
+                <SizePhoto
+                  label={v.size ? formatSize(sizeFromForm(v.size)) : `size ${i + 1}`}
+                  value={v.image_url}
+                  fallback={images[0]}
+                  onChange={(url) => setVariant(i, { image_url: url })}
+                  onBusyChange={busyFor(v.id ?? `new-${i}`)}
+                />
               </div>
               <div className="mt-3 flex items-center gap-3">
                 <input

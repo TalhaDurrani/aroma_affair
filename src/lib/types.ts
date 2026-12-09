@@ -16,6 +16,8 @@ export interface ProductVariant {
   stock: number;
   sku?: string;
   is_active: boolean;
+  /** Photo for this size; the product's main photo is used when empty. */
+  image_url?: string;
 }
 
 export interface Product {
@@ -29,6 +31,8 @@ export interface Product {
   middleNotes: string[];
   baseNotes: string[];
   is_active: boolean;
+  /** Set by the admin's Sold-out switch: shown, but cannot be ordered. */
+  sold_out: boolean;
   createdAt: string;
   variants: ProductVariant[];
 }

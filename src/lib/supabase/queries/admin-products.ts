@@ -30,6 +30,12 @@ export function parseProductInput(body: any):
   if (!Array.isArray(body?.variants) || body.variants.length === 0) {
     return { error: 'Add at least one size.' };
   }
+  const variantImages = body.variants
+    .map((v: any) => (typeof v?.image_url === 'string' ? v.image_url.trim() : ''))
+    .filter(Boolean);
+  if (variantImages.some((u: string) => !isAllowedImageUrl(u))) {
+    return { error: 'One size has a photo from a site the shop cannot load. Upload it instead.' };
+  }
   return {
     value: {
       name,
@@ -40,6 +46,7 @@ export function parseProductInput(body: any):
       topNotes: strings(body.topNotes),
       middleNotes: strings(body.middleNotes),
       baseNotes: strings(body.baseNotes),
+      sold_out: Boolean(body.sold_out),
     },
     variants: body.variants,
   };

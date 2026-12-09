@@ -11,6 +11,7 @@ import { formatPKR, cn } from '@/lib/utils';
 import { GlassSelect } from '@/components/ui/glass-select';
 import { AdminHeader } from '@/components/admin/AdminShell';
 import { STATUS, STATUS_OPTIONS, STATUS_ORDER, NEXT_STEP, StatusPill, shortDate } from '@/components/admin/status';
+import { formatSize } from '@/lib/product-display';
 
 const PAGE_SIZE = 25;
 
@@ -341,7 +342,7 @@ function OrderDrawer({ order, updating, onStatus }: { order: Order; updating: bo
                 <li key={item.id} className="py-3 flex justify-between gap-3">
                   <span>
                     <span className="block font-medium">{item.name}</span>
-                    <span className="block text-sm text-ink-soft">{item.variantSize} &times; {item.quantity}</span>
+                    <span className="block text-sm text-ink-soft">{formatSize(item.variantSize)} &times; {item.quantity}</span>
                   </span>
                   <span className="font-medium tabular-nums">{formatPKR(item.price_at_purchase * item.quantity)}</span>
                 </li>

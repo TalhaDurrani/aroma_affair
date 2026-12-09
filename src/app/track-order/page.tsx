@@ -20,6 +20,7 @@ import {
 import type { Order, OrderStatus } from '@/lib/types';
 import { formatPKR } from '@/lib/utils';
 import { OrderTotals } from '@/components/order/OrderTotals';
+import { formatSize } from '@/lib/product-display';
 
 const TRACKING_ID_RE = /^ORD-[A-Z0-9]{6,20}$/;
 
@@ -245,7 +246,7 @@ function OrderStatusCard({ order }: { order: Order }) {
               <li key={item.id} className="py-3 flex justify-between gap-3">
                 <span>
                   <span className="block font-medium">{item.name}</span>
-                  <span className="block text-sm text-ink-soft">{item.variantSize} &times; {item.quantity}</span>
+                  <span className="block text-sm text-ink-soft">{formatSize(item.variantSize)} &times; {item.quantity}</span>
                 </span>
                 <span className="font-medium">{formatPKR(item.price_at_purchase * item.quantity)}</span>
               </li>
