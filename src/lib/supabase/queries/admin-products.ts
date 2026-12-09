@@ -21,9 +21,10 @@ export function parseProductInput(body: any):
     return { error: 'Choose a valid concentration.' };
   }
   const images = strings(body?.images);
+  if (images.length > 10) return { error: 'A product can have up to 10 photos.' };
   if (images.some((u) => !isAllowedImageUrl(u))) {
     return {
-      error: `Image links must be https:// links on one of: ${ALLOWED_IMAGE_HOSTS.join(', ')}. Upload images to Supabase Storage and paste their public link.`,
+      error: `One photo link is from a site the shop can't load images from. Upload the photo with "Add photos" instead, or use a link from: ${ALLOWED_IMAGE_HOSTS.join(', ')}.`,
     };
   }
   if (!Array.isArray(body?.variants) || body.variants.length === 0) {

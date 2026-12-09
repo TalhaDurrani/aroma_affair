@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { Plus, Pencil, Loader2, Search, X, ImagePlus, FlaskConical, Eye, EyeOff, Trash2 } from 'lucide-react';
+import { Plus, Pencil, Loader2, Search, X, ImagePlus, FlaskConical, Eye, EyeOff } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import type { Product } from '@/lib/types';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
@@ -12,6 +12,7 @@ import { priceRange } from '@/lib/pricing';
 import { FAMILY_LABEL } from '@/lib/families';
 import { GlassSelect } from '@/components/ui/glass-select';
 import { AdminHeader } from '@/components/admin/AdminShell';
+import { ImageUploader } from '@/components/admin/ImageUploader';
 
 const LOW_STOCK_UNITS = 3;
 
@@ -340,7 +341,7 @@ function ProductEditor({ product, onCancel, onSaved }: { product: Product | null
   const [description, setDescription] = useState(product?.description ?? '');
   const [category, setCategory] = useState<'Men' | 'Women' | 'Unisex'>(product?.category ?? 'Unisex');
   const [concentration, setConcentration] = useState<'EDP' | 'EDT' | 'Parfum'>(product?.concentration ?? 'EDP');
-  const [images, setImages] = useState<string[]>(product?.images.length ? product.images : ['']);
+  const [images, setImages] = useState<string[]>(product?.images ?? []);
   const [topNotes, setTopNotes] = useState<string[]>(product?.topNotes ?? []);
   const [middleNotes, setMiddleNotes] = useState<string[]>(product?.middleNotes ?? []);
   const [baseNotes, setBaseNotes] = useState<string[]>(product?.baseNotes ?? []);
@@ -350,12 +351,17 @@ function ProductEditor({ product, onCancel, onSaved }: { product: Product | null
       : [newVariant()]
   );
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
 
   const setVariant = (i: number, patch: Partial<VariantForm>) =>
     setVariants((list) => list.map((v, idx) => (idx === i ? { ...v, ...patch } : v)));
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (images.length === 0) {
+      toast({ variant: 'destructive', title: 'Add at least one photo', description: 'The shop needs a photo to show this fragrance.' });
+      return;
+    }
     setSaving(true);
     const payload = {
       name,
@@ -439,32 +445,7 @@ function ProductEditor({ product, onCancel, onSaved }: { product: Product | null
         </Section>
 
         <Section step={2} title="Photos">
-          <p className="text-sm text-ink-soft -mt-2">Paste image links. The first photo is the main one.</p>
-          {images.map((img, i) => (
-            <div key={i} className="flex items-center gap-3">
-              <span className="relative w-14 h-14 rounded-2xl overflow-hidden bg-sand shrink-0 flex items-center justify-center text-ink-soft">
-                {img.trim() ? <Image src={img.trim()} alt="" fill sizes="56px" className="object-cover" unoptimized /> : <ImagePlus className="w-5 h-5" />}
-              </span>
-              <input
-                aria-label={`Photo ${i + 1} link`}
-                value={img}
-                onChange={(e) => setImages((l) => l.map((x, idx) => (idx === i ? e.target.value : x)))}
-                placeholder="https://…"
-                className="input-soft h-12 flex-1 min-w-0 text-sm"
-              />
-              <button
-                type="button"
-                onClick={() => setImages((l) => (l.length > 1 ? l.filter((_, idx) => idx !== i) : ['']))}
-                aria-label={`Remove photo ${i + 1}`}
-                className="icon-btn bg-white text-ink-soft hover:text-velvet hover:bg-blush"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
-            </div>
-          ))}
-          <button type="button" onClick={() => setImages((l) => [...l, ''])} className="btn-outline btn-sm h-10">
-            <Plus className="w-4 h-4" /> Add a photo
-          </button>
+          <ImageUploader value={images} onChange={setImages} onBusyChange={setUploading} />
         </Section>
 
         <Section step={3} title="The notes">
@@ -525,8 +506,8 @@ function ProductEditor({ product, onCancel, onSaved }: { product: Product | null
 
       <div className="border-t border-ink/[0.07] bg-background/90 backdrop-blur px-4 sm:px-6 py-4 flex gap-2">
         <button type="button" onClick={onCancel} className="btn-outline btn-sm h-12 flex-1 sm:flex-none">Cancel</button>
-        <button type="submit" disabled={saving} className="btn-dark btn-sm h-12 flex-1">
-          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : product ? 'Save changes' : 'Add to the shop'}
+        <button type="submit" disabled={saving || uploading} className="btn-dark btn-sm h-12 flex-1">
+          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : uploading ? 'Waiting for photos…' : product ? 'Save changes' : 'Add to the shop'}
         </button>
       </div>
     </form>

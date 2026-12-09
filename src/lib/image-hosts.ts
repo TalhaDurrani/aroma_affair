@@ -5,7 +5,8 @@
  *
  * The project's own Supabase Storage host is added automatically.
  */
-const STATIC_HOSTS = ['placehold.co', 'images.unsplash.com', 'picsum.photos'];
+// picsum.photos redirects to fastly.picsum.photos, so both are needed.
+const STATIC_HOSTS = ['placehold.co', 'images.unsplash.com', 'picsum.photos', 'fastly.picsum.photos'];
 
 function supabaseHost(): string | null {
   try {
