@@ -51,7 +51,8 @@ export function ProductCard({
   return (
     <Link
       href={`/product/${product.id}`}
-      className={cn('group block bg-white rounded-[26px] p-2 pb-4 transition-shadow duration-300 hover:shadow-[0_18px_40px_-18px_rgba(27,18,20,0.28)]', className)}
+      data-reveal
+      className={cn('group lift block bg-white rounded-[26px] p-2 pb-4', className)}
     >
       <div className="relative aspect-[4/5] rounded-[20px] overflow-hidden bg-sand">
         {first ? (

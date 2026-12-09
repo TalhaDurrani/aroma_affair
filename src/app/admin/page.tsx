@@ -1,18 +1,21 @@
-
 "use client";
 
-import { useState, useEffect } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Package, ShoppingBag, Banknote, AlertTriangle, ChevronRight } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Badge } from '@/components/ui/badge';
-import { Order, Product, OrderStatus } from '@/lib/types';
 import Image from 'next/image';
-import { formatPKR } from '@/lib/utils';
-import { SignOutButton } from '@/components/admin/SignOutButton';
+import { ArrowUpRight, Banknote, PhoneCall, PackageOpen, AlertTriangle, Plus, Receipt, FlaskConical } from 'lucide-react';
+import type { Order, Product } from '@/lib/types';
+import { formatPKR, cn } from '@/lib/utils';
+import { AdminHeader } from '@/components/admin/AdminShell';
+import { StatusPill, shortDate } from '@/components/admin/status';
 
 // A size counts as low on stock at or below this many units.
 const LOW_STOCK_UNITS = 3;
+
+function greeting() {
+  const h = new Date().getHours();
+  return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+}
 
 export default function AdminDashboard() {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -21,182 +24,168 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     Promise.all([
-      fetch('/api/orders?pageSize=50').then(res => res.json()),
-      fetch('/api/admin/products').then(res => res.json())
-    ]).then(([ordersData, productsData]) => {
-      if (ordersData && Array.isArray(ordersData.orders)) {
-        setOrders(ordersData.orders);
-      }
-      if (Array.isArray(productsData)) {
-        setProducts(productsData);
-      }
-    }).catch(err => {
-      console.error('Failed to load admin stats:', err);
-    }).finally(() => {
-      setLoading(false);
-    });
+      fetch('/api/orders?pageSize=50').then((res) => res.json()),
+      fetch('/api/admin/products').then((res) => res.json()),
+    ])
+      .then(([ordersData, productsData]) => {
+        if (ordersData && Array.isArray(ordersData.orders)) setOrders(ordersData.orders);
+        if (Array.isArray(productsData)) setProducts(productsData);
+      })
+      .catch((err) => console.error('Failed to load admin stats:', err))
+      .finally(() => setLoading(false));
   }, []);
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-      </div>
-    );
-  }
-
-  
   // Cancelled and returned orders bring in no money.
-  const totalRevenue = orders
-    .filter(o => o.status !== 'cancelled' && o.status !== 'returned')
+  const revenue = orders
+    .filter((o) => o.status !== 'cancelled' && o.status !== 'returned')
     .reduce((acc, o) => acc + o.totalAmount, 0);
-  const totalSales = orders.length;
-  const lowStockSizes = products
-    .filter(p => p.is_active)
-    .flatMap(p => p.variants.filter(v => v.is_active && v.stock <= LOW_STOCK_UNITS));
-  
-  const statusColors: Record<OrderStatus, string> = {
-    pending: 'bg-yellow-500/20 text-yellow-500',
-    confirmed_via_call: 'bg-blue-500/20 text-blue-500',
-    shipped: 'bg-purple-500/20 text-purple-500',
-    delivered: 'bg-green-500/20 text-green-500',
-    returned: 'bg-orange-500/20 text-orange-500',
-    cancelled: 'bg-red-500/20 text-red-500',
-  };
+  const toCall = orders.filter((o) => o.status === 'pending');
+  const toShip = orders.filter((o) => o.status === 'confirmed_via_call');
+  const lowStock = products
+    .filter((p) => p.is_active)
+    .flatMap((p) => p.variants.filter((v) => v.is_active && v.stock <= LOW_STOCK_UNITS).map((v) => ({ p, v })));
+  const live = products.filter((p) => p.is_active).length;
+
+  const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="h-20 border-b flex items-center px-8 bg-card justify-between">
-        <h1 className="text-2xl font-headline font-bold">Atelier Dashboard</h1>
-        <div className="flex gap-4">
-          <Link href="/admin/products">
-            <Badge variant="outline" className="h-8 px-4 border-primary text-primary cursor-pointer hover:bg-primary/10">Manage Products</Badge>
-          </Link>
-          <Link href="/admin/orders">
-            <Badge variant="outline" className="h-8 px-4 cursor-pointer hover:bg-primary/10">Orders</Badge>
-          </Link>
-          <Link href="/admin/settings">
-            <Badge variant="outline" className="h-8 px-4 cursor-pointer hover:bg-primary/10">Fees &amp; Coupons</Badge>
-          </Link>
-          <Link href="/">
-            <Badge variant="outline" className="h-8 px-4 cursor-pointer">View Store</Badge>
-          </Link>
-          <SignOutButton />
+    <>
+      <AdminHeader
+        eyebrow={today}
+        title={<>{greeting()}<span className="t-script text-velvet text-[1.1em]">.</span></>}
+        description="Here's what needs you today."
+        actions={
+          <>
+            <Link href="/admin/products?new=1" className="btn-dark btn-sm"><Plus className="w-4 h-4" /> Add a fragrance</Link>
+            <Link href="/admin/orders" className="btn-outline btn-sm">All orders</Link>
+          </>
+        }
+      />
+
+      {loading ? (
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+          {Array.from({ length: 4 }, (_, i) => <div key={i} className="h-36 rounded-[28px] bg-sand animate-pulse" />)}
         </div>
-      </header>
+      ) : (
+        <>
+          {/* Figures */}
+          <section data-stagger className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+            <div data-reveal className="col-span-2 lg:col-span-1 velvet-bg text-white rounded-[28px] p-6 flex flex-col justify-between min-h-[9.5rem]">
+              <span className="w-10 h-10 rounded-full glass flex items-center justify-center"><Banknote className="w-5 h-5" /></span>
+              <div>
+                <p className="text-sm text-white/70">Revenue, last {orders.length} orders</p>
+                <p className="text-3xl font-semibold tracking-tight mt-1">{formatPKR(revenue)}</p>
+              </div>
+            </div>
+            <Stat href="/admin/orders?status=pending" icon={PhoneCall} label="To call" value={toCall.length} note="New orders to confirm" urgent={toCall.length > 0} />
+            <Stat href="/admin/orders?status=confirmed_via_call" icon={PackageOpen} label="To ship" value={toShip.length} note="Confirmed, not yet sent" />
+            <Stat href="/admin/products?filter=low" icon={AlertTriangle} label="Low stock" value={lowStock.length} note={`Sizes with ${LOW_STOCK_UNITS} or fewer`} urgent={lowStock.length > 0} className="col-span-2 lg:col-span-1" />
+          </section>
 
-      <main className="p-8 space-y-8 container mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <Card className="rounded-none border-l-4 border-l-primary">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Total Revenue</CardTitle>
-              <Banknote className="w-4 h-4 text-primary" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold font-headline">{formatPKR(totalRevenue)}</div>
-              <p className="text-[10px] text-muted-foreground mt-1">Last {totalSales} orders, excluding cancelled and returned</p>
-            </CardContent>
-          </Card>
-          
-          <Card className="rounded-none border-l-4 border-l-blue-500">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Total Orders</CardTitle>
-              <ShoppingBag className="w-4 h-4 text-blue-500" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold font-headline">{totalSales}</div>
-              <p className="text-[10px] text-muted-foreground mt-1">Most recent orders loaded</p>
-            </CardContent>
-          </Card>
-
-          <Card className="rounded-none border-l-4 border-l-purple-500">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Products</CardTitle>
-              <Package className="w-4 h-4 text-purple-500" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold font-headline">{products.filter(p => p.is_active).length}</div>
-              <p className="text-[10px] text-muted-foreground mt-1">Live in store ({products.length} in total)</p>
-            </CardContent>
-          </Card>
-
-          <Card className="rounded-none border-l-4 border-l-green-500">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Low Stock</CardTitle>
-              <AlertTriangle className="w-4 h-4 text-green-500" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold font-headline">{lowStockSizes.length}</div>
-              <p className="text-[10px] text-muted-foreground mt-1">Sizes with {LOW_STOCK_UNITS} or fewer units</p>
-            </CardContent>
-          </Card>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <Card className="rounded-none">
-            <CardHeader className="border-b">
-              <CardTitle className="font-headline">Recent Orders</CardTitle>
-            </CardHeader>
-            <CardContent className="p-0">
-              <div className="divide-y">
-                {orders.length === 0 ? (
-                  <p className="p-8 text-center text-muted-foreground">No orders yet.</p>
-                ) : (
-                  orders.slice(0, 5).map(order => (
-                    <div key={order.id} className="flex items-center justify-between p-4 hover:bg-muted/30">
-                      <div>
-                        <p className="font-bold text-sm">{order.customerName}</p>
-                        <p className="text-xs text-muted-foreground">{order.id} • {new Date(order.createdAt).toLocaleDateString()}</p>
-                      </div>
-                      <div className="flex items-center gap-4">
-                        <span className={`text-[10px] font-bold uppercase tracking-widest px-2 py-1 ${statusColors[order.status]}`}>
-                          {order.status}
+          <div className="mt-4 md:mt-6 grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] gap-4 md:gap-6 items-start">
+            {/* Recent orders */}
+            <section data-reveal className="card-soft p-2">
+              <div className="flex items-center justify-between px-4 pt-4 pb-2">
+                <h2 className="text-lg font-semibold flex items-center gap-2"><Receipt className="w-4 h-4 text-velvet" /> Latest orders</h2>
+                <Link href="/admin/orders" className="text-sm font-medium text-velvet inline-flex items-center gap-1 hover:gap-2 transition-all">
+                  See all <ArrowUpRight className="w-4 h-4" />
+                </Link>
+              </div>
+              {orders.length === 0 ? (
+                <Empty icon={Receipt} title="No orders yet" body="New orders show up here the moment they're placed." />
+              ) : (
+                <ul className="divide-y divide-ink/[0.06]">
+                  {orders.slice(0, 6).map((o) => (
+                    <li key={o.id}>
+                      <Link href={`/admin/orders?open=${o.id}`} className="flex items-center gap-3 px-4 py-3.5 rounded-2xl hover:bg-sand/60 transition-colors">
+                        <span className="w-10 h-10 rounded-full bg-blush text-velvet font-semibold flex items-center justify-center shrink-0">
+                          {o.customerName?.[0]?.toUpperCase() ?? '?'}
                         </span>
-                        <p className="font-bold text-sm">{formatPKR(order.totalAmount)}</p>
-                        <ChevronRight className="w-4 h-4 text-muted-foreground" />
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-              <div className="p-4 bg-muted/20 border-t text-center">
-                 <Link href="/admin/orders" className="text-xs font-bold uppercase tracking-widest text-primary hover:underline">View All Orders</Link>
-              </div>
-            </CardContent>
-          </Card>
+                        <span className="flex-1 min-w-0">
+                          <span className="block font-medium truncate">{o.customerName}</span>
+                          <span className="block text-xs text-ink-soft">{o.city} · {shortDate(o.createdAt)}</span>
+                        </span>
+                        <StatusPill status={o.status} className="hidden sm:inline-flex" />
+                        <span className="font-semibold tabular-nums w-24 text-right">{formatPKR(o.totalAmount)}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
 
-          <Card className="rounded-none">
-            <CardHeader className="border-b">
-              <CardTitle className="font-headline">Inventory Status</CardTitle>
-            </CardHeader>
-            <CardContent className="p-0">
-               <div className="divide-y">
-                 {products.map(product => (
-                   <div key={product.id} className="p-4 flex items-center justify-between">
-                     <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 relative bg-muted border">
-                           {product.images?.[0] && (
-                             <Image src={product.images[0]} alt={product.name} fill className="object-cover" />
-                           )}
-                        </div>
-                        <div>
-                          <p className="font-bold text-sm">{product.name}</p>
-                          <p className="text-[10px] text-muted-foreground uppercase">
-                            {product.category}{!product.is_active && ' · Hidden'}
-                          </p>
-                        </div>
-                     </div>
-                     <div className="text-right">
-                        <p className="font-bold text-sm">{product.variants.reduce((acc, v) => acc + v.stock, 0)} Units</p>
-                        <p className="text-[10px] text-muted-foreground uppercase">Across {product.variants.length} Sizes</p>
-                     </div>
-                   </div>
-                 ))}
-               </div>
-            </CardContent>
-          </Card>
-        </div>
-      </main>
+            {/* Stock */}
+            <section data-reveal className="card-soft p-2">
+              <div className="flex items-center justify-between px-4 pt-4 pb-2">
+                <h2 className="text-lg font-semibold flex items-center gap-2"><FlaskConical className="w-4 h-4 text-velvet" /> Stock</h2>
+                <span className="text-sm text-ink-soft">{live} live · {products.length} total</span>
+              </div>
+              {products.length === 0 ? (
+                <Empty
+                  icon={FlaskConical}
+                  title="No fragrances yet"
+                  body="Add your first one and it appears in the shop straight away."
+                  action={<Link href="/admin/products?new=1" className="btn-dark btn-sm mt-5"><Plus className="w-4 h-4" /> Add a fragrance</Link>}
+                />
+              ) : (
+                <ul className="divide-y divide-ink/[0.06]">
+                  {products.slice(0, 7).map((p) => {
+                    const units = p.variants.reduce((a, v) => a + v.stock, 0);
+                    const low = p.variants.some((v) => v.is_active && v.stock <= LOW_STOCK_UNITS);
+                    return (
+                      <li key={p.id}>
+                        <Link href={`/admin/products?edit=${p.id}`} className="flex items-center gap-3 px-4 py-3 rounded-2xl hover:bg-sand/60 transition-colors">
+                          <span className="relative w-11 h-11 rounded-2xl overflow-hidden bg-sand shrink-0">
+                            {p.images?.[0] && <Image src={p.images[0]} alt="" fill sizes="44px" className="object-cover" unoptimized />}
+                          </span>
+                          <span className="flex-1 min-w-0">
+                            <span className="block font-medium truncate">{p.name}</span>
+                            <span className="block text-xs text-ink-soft">{p.is_active ? `${p.variants.length} sizes` : 'Hidden from the shop'}</span>
+                          </span>
+                          <span className={cn('text-sm font-semibold tabular-nums', low ? 'text-velvet' : 'text-ink')}>
+                            {units} <span className="font-normal text-ink-soft">units</span>
+                          </span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
+          </div>
+        </>
+      )}
+    </>
+  );
+}
+
+function Stat({
+  href, icon: Icon, label, value, note, urgent, className,
+}: { href: string; icon: typeof Banknote; label: string; value: number; note: string; urgent?: boolean; className?: string }) {
+  return (
+    <Link data-reveal href={href} className={cn('group card-soft lift p-5 md:p-6 flex flex-col justify-between min-h-[9.5rem]', className)}>
+      <div className="flex items-center justify-between">
+        <span className={cn('w-10 h-10 rounded-full flex items-center justify-center', urgent ? 'bg-velvet text-white' : 'bg-blush text-velvet')}>
+          <Icon className="w-[1.1rem] h-[1.1rem]" />
+        </span>
+        <ArrowUpRight className="w-4 h-4 text-ink-soft transition-transform group-hover:rotate-45" />
+      </div>
+      <div>
+        <p className="text-3xl font-semibold tracking-tight">{value}</p>
+        <p className="text-sm font-medium mt-0.5">{label}</p>
+        <p className="text-xs text-ink-soft">{note}</p>
+      </div>
+    </Link>
+  );
+}
+
+function Empty({ icon: Icon, title, body, action }: { icon: typeof Banknote; title: string; body: string; action?: React.ReactNode }) {
+  return (
+    <div className="text-center px-6 py-12">
+      <span className="mx-auto w-12 h-12 rounded-full bg-blush text-velvet flex items-center justify-center"><Icon className="w-5 h-5" /></span>
+      <p className="font-semibold mt-4">{title}</p>
+      <p className="text-sm text-ink-soft mt-1 max-w-xs mx-auto">{body}</p>
+      {action}
     </div>
   );
 }

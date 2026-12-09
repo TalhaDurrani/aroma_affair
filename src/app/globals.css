@@ -132,6 +132,14 @@
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .glass-menu { background: hsl(0 0% 100% / 0.97); }
   }
+  /* Velvet-tinted glass: the phone header. */
+  .glass-velvet {
+    background: linear-gradient(120deg, hsl(var(--velvet) / 0.9), hsl(var(--velvet-deep) / 0.88));
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    backdrop-filter: blur(20px) saturate(150%);
+    border: 1px solid hsl(0 0% 100% / 0.14);
+    box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.16), 0 14px 32px -16px hsl(var(--velvet-deep) / 0.6);
+  }
   .velvet-bg {
     background:
       radial-gradient(120% 80% at 15% 0%, hsl(var(--velvet) / 0.9), transparent 60%),
@@ -277,13 +285,89 @@
   }
 }
 
+/* ---------- Motion ---------- */
+
+/* Scroll reveal: hidden only once RevealObserver has run. */
+.reveal-on [data-reveal] {
+  opacity: 0;
+  transform: translateY(26px) scale(0.985);
+  transition:
+    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0s),
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0s);
+}
+.reveal-on [data-stagger] > [data-reveal]:nth-child(4n + 2) { --reveal-delay: 0.08s; }
+.reveal-on [data-stagger] > [data-reveal]:nth-child(4n + 3) { --reveal-delay: 0.16s; }
+.reveal-on [data-stagger] > [data-reveal]:nth-child(4n + 4) { --reveal-delay: 0.24s; }
+.reveal-on [data-reveal].is-revealed {
+  opacity: 1;
+  transform: none;
+}
+
+/* Page entry (app/template.tsx re-mounts on every navigation). */
+/* Only the page content moves: the navigation stays put, and a transform
+   on a wrapper would unpin the fixed phone nav while it animated. */
+.page-enter main {
+  animation: page-fade 0.5s ease-out both, page-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.admin-enter {
+  animation: page-fade 0.45s ease-out both, page-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.page-enter footer {
+  animation: page-fade 0.6s ease-out both;
+}
+@keyframes page-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes page-rise {
+  from { transform: translateY(14px); }
+  to { transform: none; }
+}
+
+/* Water-drop indicator: a soft wobble when it lands. */
+.liquid-settle-x { animation: liquid-settle-x 0.7s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+.liquid-settle-y { animation: liquid-settle-y 0.7s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+@keyframes liquid-settle-x {
+  0% { transform: scale(1.04, 0.86); }
+  45% { transform: scale(0.97, 1.06); }
+  100% { transform: none; }
+}
+@keyframes liquid-settle-y {
+  0% { transform: scale(0.86, 1.04); }
+  45% { transform: scale(1.06, 0.97); }
+  100% { transform: none; }
+}
+
+/* Bag count pops when it changes. */
+.bump { animation: bump 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes bump {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+
+/* Slow drift on large photos. */
+.drift { animation: drift 18s ease-in-out infinite alternate; }
+@keyframes drift {
+  from { transform: scale(1.02); }
+  to { transform: scale(1.09) translate(-1%, -1%); }
+}
+
+/* Cards lift on hover (pointer devices only). */
+@media (hover: hover) {
+  .lift { transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s; }
+  .lift:hover { transform: translateY(-4px); box-shadow: 0 24px 48px -24px hsl(var(--velvet-deep) / 0.35); }
+}
+
 @keyframes rise {
   from { opacity: 0; transform: translateY(16px); }
   to { opacity: 1; transform: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rise { animation: none; }
+  .rise, .page-enter main, .page-enter footer, .admin-enter, .liquid-settle-x, .liquid-settle-y, .bump, .drift { animation: none; }
+  .liquid-track { transition: none !important; }
+  .lift, .lift:hover { transition: none; transform: none; }
   .img-zoom { transition: none; }
   html { scroll-behavior: auto; }
 }

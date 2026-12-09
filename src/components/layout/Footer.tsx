@@ -6,7 +6,7 @@ import { Wordmark } from '@/components/layout/Navbar';
 export function Footer() {
   return (
     <footer className="px-3 md:px-6 pb-28 md:pb-6 mt-auto">
-      <div className="velvet-bg text-white rounded-[32px] md:rounded-[40px] mx-auto max-w-[1320px] px-6 md:px-14 pt-14 md:pt-20 pb-8 overflow-hidden">
+      <div data-reveal className="velvet-bg text-white rounded-[32px] md:rounded-[40px] mx-auto max-w-[1320px] px-6 md:px-14 pt-14 md:pt-20 pb-8 overflow-hidden">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-12">
           <div className="md:col-span-5 space-y-7">
             <p className="t-h1 max-w-sm">

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
+import { AdminShell } from '@/components/admin/AdminShell';
 
 // Read the session on every request; never serve a cached admin page.
 export const dynamic = 'force-dynamic';
@@ -36,5 +37,5 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     notFound();
   }
 
-  return <>{children}</>;
+  return <AdminShell>{children}</AdminShell>;
 }

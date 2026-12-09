@@ -44,7 +44,7 @@ export default function AboutPage() {
               fill
               priority
               sizes="100vw"
-              className="object-cover object-[center_35%]"
+              className="object-cover object-[center_35%] drift"
             />
             <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(51,16,26,0.92)_0%,rgba(51,16,26,0.55)_45%,rgba(51,16,26,0.1)_100%)]" />
             <div className="absolute inset-x-3 bottom-3 md:inset-x-auto md:left-8 md:bottom-8 md:w-[580px] glass rounded-[28px] p-6 md:p-9 text-white rise">
@@ -60,15 +60,15 @@ export default function AboutPage() {
 
           {/* Beliefs */}
           <section className="py-20 md:py-28">
-            <div className="max-w-2xl">
+            <div data-reveal className="max-w-2xl">
               <p className="t-label text-velvet">What we believe</p>
               <h2 className="t-h1 mt-3">
                 A fragrance should feel like it was <span className="t-script text-velvet text-[1.1em]">made for you</span>
               </h2>
             </div>
-            <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-5">
+            <div data-stagger className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-5">
               {BELIEFS.map(({ icon: Icon, title, body }) => (
-                <div key={title} className="card-soft p-7">
+                <div key={title} data-reveal className="card-soft lift p-7">
                   <span className="w-12 h-12 rounded-full bg-blush text-velvet flex items-center justify-center">
                     <Icon className="w-5 h-5" />
                   </span>
@@ -80,7 +80,7 @@ export default function AboutPage() {
           </section>
 
           {/* Materials */}
-          <section className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-5 items-stretch">
+          <section data-reveal className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-5 items-stretch">
             <div className="relative rounded-[28px] md:rounded-[32px] overflow-hidden min-h-[420px] bg-sand">
               <Image
                 src={BRAND_IMAGES.apothecary}
@@ -107,7 +107,7 @@ export default function AboutPage() {
           </section>
 
           {/* Close */}
-          <section className="py-20 md:py-28">
+          <section data-reveal className="py-20 md:py-28">
             <Link
               href="/shop"
               className="group relative block rounded-[28px] md:rounded-[32px] overflow-hidden min-h-[340px] bg-sand"

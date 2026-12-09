@@ -60,7 +60,7 @@ export default async function HomePage() {
                 fill
                 priority
                 sizes="(min-width: 768px) 70vw, 100vw"
-                className="object-cover object-[35%_30%] md:object-center"
+                className="object-cover object-[35%_30%] md:object-center drift"
               />
             </div>
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/10 md:from-black/30" />
@@ -100,7 +100,7 @@ export default async function HomePage() {
 
         {/* The collection */}
         <section className="mx-auto max-w-[1320px] pt-20 md:pt-28">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+          <div data-reveal className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
             <div>
               <p className="t-label text-velvet">The collection</p>
               <h2 className="t-h1 mt-3">
@@ -117,7 +117,7 @@ export default async function HomePage() {
 
           {featured.length > 0 ? (
             <>
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5">
+              <div data-stagger className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5">
                 {featured.map((p, i) => (
                   <ProductCard key={p.id} product={p} priority={i < 4} />
                 ))}
@@ -131,7 +131,7 @@ export default async function HomePage() {
               )}
             </>
           ) : (
-            <div className="card-soft p-3 grid grid-cols-1 md:grid-cols-2 gap-3 items-center">
+            <div data-reveal className="card-soft p-3 grid grid-cols-1 md:grid-cols-2 gap-3 items-center">
               <div className="relative aspect-[4/3] md:aspect-[5/4] rounded-[22px] overflow-hidden bg-sand">
                 <Image
                   src={BRAND_IMAGES.apothecary}
@@ -154,7 +154,7 @@ export default async function HomePage() {
 
         {/* Families as photo tiles */}
         <section className="mx-auto max-w-[1320px] pt-20 md:pt-28">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-5">
+          <div data-stagger className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-5">
             <FamilyTile family="Women" image={BRAND_IMAGES.paleStones} className="md:row-span-2 aspect-[4/5] md:aspect-auto md:min-h-[640px]" line="Petals, skin and light" />
             <FamilyTile family="Men" image={BRAND_IMAGES.stoneStill} className="aspect-[16/10]" line="Woods, leather and smoke" />
             <FamilyTile family="Unisex" image={BRAND_IMAGES.clearSoft} className="aspect-[16/10]" line="Amber, saffron and salt" />
@@ -163,7 +163,7 @@ export default async function HomePage() {
 
         {/* How a fragrance unfolds */}
         <section id="unfold" className="mx-auto max-w-[1320px] pt-20 md:pt-28 scroll-mt-28">
-          <div className="velvet-bg rounded-[32px] md:rounded-[40px] text-white px-5 py-12 md:p-14">
+          <div data-reveal className="velvet-bg rounded-[32px] md:rounded-[40px] text-white px-5 py-12 md:p-14">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end mb-10 md:mb-14">
               <div className="lg:col-span-7">
                 <p className="t-label text-rose">A short lesson</p>
@@ -176,9 +176,9 @@ export default async function HomePage() {
               </p>
             </div>
 
-            <ol className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4">
+            <ol data-stagger className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4">
               {UNFOLD.map((s, i) => (
-                <li key={s.name} className="glass rounded-[24px] p-6 md:p-7 flex flex-col">
+                <li key={s.name} data-reveal className="glass rounded-[24px] p-6 md:p-7 flex flex-col">
                   <div className="flex items-center justify-between">
                     <span className="w-10 h-10 rounded-full bg-white text-velvet font-semibold flex items-center justify-center">
                       {i + 1}
@@ -196,13 +196,13 @@ export default async function HomePage() {
 
         {/* Service */}
         <section className="mx-auto max-w-[1320px] py-20 md:py-28">
-          <div className="text-center max-w-xl mx-auto mb-10 md:mb-14">
+          <div data-reveal className="text-center max-w-xl mx-auto mb-10 md:mb-14">
             <p className="t-label text-velvet">Ordering</p>
             <h2 className="t-h1 mt-3">Simple, from bag to door</h2>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5">
+          <div data-stagger className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5">
             {SERVICE.map(({ icon: Icon, title, body }) => (
-              <div key={title} className="card-soft p-6 md:p-7">
+              <div key={title} data-reveal className="card-soft lift p-6 md:p-7">
                 <span className="w-12 h-12 rounded-full bg-blush text-velvet flex items-center justify-center">
                   <Icon className="w-5 h-5" />
                 </span>
@@ -233,6 +233,7 @@ function FamilyTile({
   return (
     <Link
       href={`/shop?family=${family}`}
+      data-reveal
       className={`group relative block rounded-[28px] md:rounded-[32px] overflow-hidden bg-sand ${className ?? ''}`}
     >
       <Image src={image} alt="" fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover img-zoom" />

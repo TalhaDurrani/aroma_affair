@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { Cormorant_Garamond, Outfit } from 'next/font/google';
 import { Toaster } from '@/components/ui/toaster';
+import { RevealObserver } from '@/components/motion/RevealObserver';
 
 // Self-hosted at build time: no request to Google from visitors' browsers.
 // Outfit, a soft geometric sans, carries the interface. Cormorant italic
@@ -48,6 +49,7 @@ export default function RootLayout({
       <body className="font-sans antialiased min-h-screen flex flex-col">
         {children}
         <Toaster />
+        <RevealObserver />
       </body>
     </html>
   );

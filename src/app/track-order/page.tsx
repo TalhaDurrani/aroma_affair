@@ -159,13 +159,13 @@ export default function TrackOrderPage() {
           )}
 
           {!order && (
-            <section aria-label="Where to find your code" className="mt-4 md:mt-6 grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-5">
+            <section aria-label="Where to find your code" data-stagger className="mt-4 md:mt-6 grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-5">
               {[
                 { n: '1', title: 'Find your code', body: 'It was shown when you placed your order, and on your receipt page.' },
                 { n: '2', title: 'Paste it above', body: 'Lower case and spaces are fine. The ORD- at the start is optional.' },
                 { n: '3', title: 'See where it is', body: 'Pending, confirmed, shipped or delivered, updated as we go.' },
               ].map((s) => (
-                <div key={s.n} className="card-soft p-6 flex gap-4">
+                <div key={s.n} data-reveal className="card-soft p-6 flex gap-4">
                   <span className="w-10 h-10 rounded-full bg-blush text-velvet font-semibold flex items-center justify-center shrink-0">{s.n}</span>
                   <div>
                     <h2 className="font-semibold text-lg">{s.title}</h2>

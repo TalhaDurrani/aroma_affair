@@ -1,13 +1,9 @@
 "use client";
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
-import { ArrowLeft, Loader2, Plus, Trash2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
+import { Loader2, Plus, Trash2, Truck, Gift, ShieldCheck, Tag, Ticket } from 'lucide-react';
+import { AdminHeader } from '@/components/admin/AdminShell';
+import { formatPKR, cn } from '@/lib/utils';
 import { toast } from '@/hooks/use-toast';
 import type { Coupon, StoreSettings } from '@/lib/types';
 
@@ -120,152 +116,178 @@ export default function AdminSettingsPage() {
     loadCoupons();
   };
 
-  const field = (key: keyof SettingsForm, label: string, hint: string) => (
-    <div className="space-y-2">
-      <Label htmlFor={key} className="text-[10px] uppercase font-bold tracking-widest">{label}</Label>
-      <Input
-        id={key}
-        type="number"
-        min={0}
-        step={1}
-        value={form?.[key] ?? ''}
-        onChange={(e) => form && setForm({ ...form, [key]: e.target.value })}
-        className="rounded-none h-11"
-      />
-      <p className="text-xs text-muted-foreground">{hint}</p>
-    </div>
-  );
+  const num = (v: string | undefined) => (v && v.trim() !== '' ? Number(v) : null);
+  // A worked example so the numbers are easy to sanity-check.
+  const sample = 5000;
+  const fee = num(form?.delivery_fee) ?? 0;
+  const freeFrom = num(form?.free_delivery_threshold);
+  const sampleDelivery = freeFrom !== null && sample >= freeFrom ? 0 : fee;
+
+  const field = (key: keyof SettingsForm, label: string, hint: string, icon: typeof Truck, unit = 'PKR') => {
+    const Icon = icon;
+    return (
+      <div className="rounded-[22px] bg-sand/60 p-4">
+        <label htmlFor={key} className="flex items-center gap-2.5 font-medium">
+          <span className="w-8 h-8 rounded-full bg-white text-velvet flex items-center justify-center"><Icon className="w-4 h-4" /></span>
+          {label}
+        </label>
+        <div className="relative mt-3">
+          <input
+            id={key}
+            type="number"
+            inputMode="numeric"
+            min={0}
+            step={1}
+            value={form?.[key] ?? ''}
+            onChange={(e) => form && setForm({ ...form, [key]: e.target.value })}
+            className={cn('input-soft', unit === 'PKR' && 'pl-14')}
+          />
+          {unit === 'PKR' ? (
+            <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm text-ink-soft">PKR</span>
+          ) : (
+            <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-ink-soft">{unit}</span>
+          )}
+        </div>
+        <p className="mt-2 text-xs text-ink-soft leading-relaxed">{hint}</p>
+      </div>
+    );
+  };
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="h-20 border-b flex items-center px-8 bg-card gap-4">
-        <Link href="/admin">
-          <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground" aria-label="Back to dashboard">
-            <ArrowLeft className="w-5 h-5" />
-          </Button>
-        </Link>
-        <h1 className="text-2xl font-headline font-bold">Store Settings</h1>
-      </header>
+    <>
+      <AdminHeader
+        eyebrow="Settings"
+        title={<>Fees <span className="t-script text-velvet text-[1.1em]">&amp;</span> coupons</>}
+        description="Changes apply to new orders straight away. Past orders keep what they were charged."
+      />
 
-      <main className="p-8 container mx-auto max-w-3xl space-y-8">
-        <Card className="rounded-none">
-          <CardHeader className="border-b">
-            <CardTitle className="font-headline">Fees and limits</CardTitle>
-          </CardHeader>
-          <CardContent className="pt-6">
-            {!form ? (
-              <div className="flex justify-center py-10">
-                <Loader2 className="w-6 h-6 animate-spin text-primary" />
+      <div className="grid grid-cols-1 xl:grid-cols-[1.15fr_1fr] gap-4 md:gap-6 items-start">
+        <section data-reveal className="card-soft p-5 md:p-7">
+          <h2 className="t-h2">Delivery and extras</h2>
+          {!form ? (
+            <div className="flex justify-center py-14"><Loader2 className="w-6 h-6 animate-spin text-ink-soft" /></div>
+          ) : (
+            <form onSubmit={saveSettings} className="mt-6 space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {field('delivery_fee', 'Delivery fee', 'Added to every order.', Truck)}
+                {field('free_delivery_threshold', 'Free delivery from', 'Orders at or above this subtotal ship free. Leave empty to turn off.', Gift)}
+                {field('gift_wrap_fee', 'Gift wrapping', 'Charged when the customer ticks gift wrapping.', Gift)}
+                {field('max_orders_per_phone_per_day', 'Orders per phone, per day', 'Stops one number from placing more than this in 24 hours.', ShieldCheck, 'orders')}
               </div>
-            ) : (
-              <form onSubmit={saveSettings} className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {field('delivery_fee', 'Delivery fee (PKR)', 'Charged on every order.')}
-                  {field(
-                    'free_delivery_threshold',
-                    'Free delivery from (PKR)',
-                    'Orders with a subtotal at or above this get free delivery. Leave empty to turn off.'
-                  )}
-                  {field('gift_wrap_fee', 'Gift wrapping (PKR)', 'Charged when the customer adds gift wrapping.')}
-                  {field(
-                    'max_orders_per_phone_per_day',
-                    'Orders per phone per day',
-                    'Stops one phone number from placing more orders than this in 24 hours.'
-                  )}
-                </div>
-                <Button type="submit" disabled={savingSettings} className="rounded-none uppercase tracking-widest font-bold text-xs h-11">
-                  {savingSettings && <Loader2 className="w-4 h-4 animate-spin mr-2" />}
-                  Save settings
-                </Button>
-              </form>
-            )}
-          </CardContent>
-        </Card>
 
-        <Card className="rounded-none">
-          <CardHeader className="border-b">
-            <CardTitle className="font-headline">Coupons</CardTitle>
-          </CardHeader>
-          <CardContent className="pt-6 space-y-6">
-            <form onSubmit={addCoupon} className="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
-              <div className="space-y-2">
-                <Label htmlFor="coupon-code" className="text-[10px] uppercase font-bold tracking-widest">Code</Label>
-                <Input
+              <div className="rounded-[22px] border border-velvet/20 bg-blush/50 px-5 py-4 text-sm">
+                <p className="font-medium text-velvet">Example</p>
+                <p className="mt-1 text-ink-soft">
+                  A {formatPKR(sample)} order pays{' '}
+                  <strong className="text-ink">{sampleDelivery === 0 ? 'no delivery' : `${formatPKR(sampleDelivery)} delivery`}</strong>
+                  {' '}and totals <strong className="text-ink">{formatPKR(sample + sampleDelivery)}</strong> before any gift wrap or coupon.
+                </p>
+              </div>
+
+              <button type="submit" disabled={savingSettings} className="btn-dark btn-sm h-12 w-full sm:w-auto">
+                {savingSettings && <Loader2 className="w-4 h-4 animate-spin" />}
+                Save changes
+              </button>
+            </form>
+          )}
+        </section>
+
+        <section data-reveal className="card-soft p-5 md:p-7">
+          <h2 className="t-h2">Coupons</h2>
+          <p className="text-sm text-ink-soft mt-1">Taken off the items&apos; subtotal. Delivery and gift wrapping are charged in full.</p>
+
+          <form onSubmit={addCoupon} className="mt-6 rounded-[22px] bg-sand/60 p-4 space-y-3">
+            <div className="grid grid-cols-[1.4fr_1fr] gap-3">
+              <div>
+                <label htmlFor="coupon-code" className="input-label">Code</label>
+                <input
                   id="coupon-code"
                   required
                   value={newCoupon.code}
                   onChange={(e) => setNewCoupon({ ...newCoupon, code: e.target.value.toUpperCase() })}
                   placeholder="EID20"
-                  className="rounded-none h-11 uppercase"
+                  className="input-soft h-12 uppercase font-mono tracking-wider"
                 />
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="coupon-pct" className="text-[10px] uppercase font-bold tracking-widest">Discount %</Label>
-                <Input
-                  id="coupon-pct"
-                  required
-                  type="number"
-                  min={1}
-                  max={100}
-                  step={1}
-                  value={newCoupon.discount_percentage}
-                  onChange={(e) => setNewCoupon({ ...newCoupon, discount_percentage: e.target.value })}
-                  className="rounded-none h-11"
-                />
+              <div>
+                <label htmlFor="coupon-pct" className="input-label">Discount</label>
+                <div className="relative">
+                  <input
+                    id="coupon-pct"
+                    required
+                    type="number"
+                    inputMode="numeric"
+                    min={1}
+                    max={100}
+                    step={1}
+                    value={newCoupon.discount_percentage}
+                    onChange={(e) => setNewCoupon({ ...newCoupon, discount_percentage: e.target.value })}
+                    className="input-soft h-12 pr-10"
+                  />
+                  <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-ink-soft">%</span>
+                </div>
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="coupon-expiry" className="text-[10px] uppercase font-bold tracking-widest">Expires (optional)</Label>
-                <Input
-                  id="coupon-expiry"
-                  type="date"
-                  value={newCoupon.expires_at}
-                  onChange={(e) => setNewCoupon({ ...newCoupon, expires_at: e.target.value })}
-                  className="rounded-none h-11"
-                />
-              </div>
-              <Button type="submit" disabled={savingCoupon} className="rounded-none uppercase tracking-widest font-bold text-xs h-11">
-                {savingCoupon ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Plus className="w-4 h-4 mr-2" />}
-                Add coupon
-              </Button>
-            </form>
+            </div>
+            <div>
+              <label htmlFor="coupon-expiry" className="input-label">Ends on <span className="font-normal text-ink-soft">(optional)</span></label>
+              <input
+                id="coupon-expiry"
+                type="date"
+                value={newCoupon.expires_at}
+                onChange={(e) => setNewCoupon({ ...newCoupon, expires_at: e.target.value })}
+                className="input-soft h-12"
+              />
+            </div>
+            <button type="submit" disabled={savingCoupon} className="btn-dark btn-sm h-11 w-full">
+              {savingCoupon ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+              Create coupon
+            </button>
+          </form>
 
-            {coupons.length === 0 ? (
-              <p className="text-sm text-muted-foreground text-center py-6">No coupons yet.</p>
-            ) : (
-              <div className="divide-y border">
-                {coupons.map((c) => {
-                  const expired = c.expires_at ? new Date(c.expires_at) <= new Date() : false;
-                  return (
-                    <div key={c.id} className="flex items-center justify-between p-4 gap-4">
-                      <div>
-                        <p className="font-mono font-bold">{c.code}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {c.discount_percentage}% off
-                          {c.expires_at && ` · expires ${new Date(c.expires_at).toLocaleDateString()}`}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Badge variant="outline" className="text-[10px] uppercase">
-                          {expired ? 'Expired' : c.is_active ? 'Active' : 'Off'}
-                        </Badge>
-                        <Button size="sm" variant="outline" onClick={() => toggleCoupon(c)} className="rounded-none text-[10px] uppercase tracking-widest h-8">
-                          {c.is_active ? 'Turn off' : 'Turn on'}
-                        </Button>
-                        <Button size="sm" variant="ghost" onClick={() => removeCoupon(c)} className="text-destructive h-8" aria-label={`Delete coupon ${c.code}`}>
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-            <p className="text-xs text-muted-foreground">
-              The discount is taken off the items&apos; subtotal. Delivery and gift wrapping are charged in full.
-            </p>
-          </CardContent>
-        </Card>
-      </main>
-    </div>
+          {coupons.length === 0 ? (
+            <div className="text-center py-10">
+              <span className="mx-auto w-12 h-12 rounded-full bg-blush text-velvet flex items-center justify-center"><Ticket className="w-5 h-5" /></span>
+              <p className="text-sm text-ink-soft mt-3">No coupons yet.</p>
+            </div>
+          ) : (
+            <ul className="mt-5 space-y-2">
+              {coupons.map((c) => {
+                const expired = c.expires_at ? new Date(c.expires_at) <= new Date() : false;
+                const on = c.is_active && !expired;
+                return (
+                  <li key={c.id} className={cn('rounded-[20px] border border-ink/[0.07] bg-white p-3 pl-4 flex items-center gap-3', !on && 'opacity-70')}>
+                    <span className={cn('w-10 h-10 rounded-full flex items-center justify-center shrink-0', on ? 'bg-velvet text-white' : 'bg-sand text-ink-soft')}>
+                      <Tag className="w-4 h-4" />
+                    </span>
+                    <span className="flex-1 min-w-0">
+                      <span className="block font-mono font-semibold tracking-wider">{c.code}</span>
+                      <span className="block text-xs text-ink-soft">
+                        {c.discount_percentage}% off
+                        {c.expires_at && (expired ? ' · ended ' : ' · ends ') + new Date(c.expires_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
+                      </span>
+                    </span>
+                    {!expired && (
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={c.is_active}
+                        aria-label={`${c.code} ${c.is_active ? 'on' : 'off'}`}
+                        onClick={() => toggleCoupon(c)}
+                        className={cn('relative w-12 h-7 rounded-full transition-colors shrink-0', c.is_active ? 'bg-velvet' : 'bg-ink/20')}
+                      >
+                        <span className={cn('absolute top-1 left-1 w-5 h-5 rounded-full bg-white shadow transition-transform', c.is_active && 'translate-x-5')} />
+                      </button>
+                    )}
+                    <button type="button" onClick={() => removeCoupon(c)} className="icon-btn w-10 h-10 text-ink-soft hover:text-velvet hover:bg-blush" aria-label={`Delete coupon ${c.code}`}>
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+      </div>
+    </>
   );
 }
