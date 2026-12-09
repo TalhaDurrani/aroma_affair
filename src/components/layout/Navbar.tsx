@@ -29,8 +29,9 @@ export function Navbar() {
           </Button>
           <div className="hidden md:flex items-center gap-8 text-[10px] font-bold tracking-ultra uppercase">
             <Link href="/shop" className="hover:text-primary transition-colors">Boutique</Link>
-            <Link href="/collections" className="hover:text-primary transition-colors">Editions</Link>
+            <Link href="/shop" className="hover:text-primary transition-colors">Editions</Link>
             <Link href="/about" className="hover:text-primary transition-colors">Heritage</Link>
+            <Link href="/track-order" className="hover:text-primary transition-colors">Track Order</Link>
           </div>
         </div>
 

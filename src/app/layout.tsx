@@ -6,6 +6,11 @@ import { Toaster } from "@/components/ui/toaster";
 export const metadata: Metadata = {
   title: 'Aroma Affaires Atelier | Luxury Fragrances',
   description: 'Experience the essence of elegance with our premium perfume collections.',
+  icons: {
+    icon: '/aroma_affair_logo.png',
+    shortcut: '/aroma_affair_logo.png',
+    apple: '/aroma_affair_logo.png',
+  },
 };
 
 export default function RootLayout({

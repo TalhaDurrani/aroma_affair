@@ -1,25 +1,65 @@
 
 "use client";
 
-import { useState } from 'react';
-import { OrderService, ProductService } from '@/lib/store';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Package, ShoppingBag, DollarSign, TrendingUp, ChevronRight } from 'lucide-react';
+import { Package, ShoppingBag, Banknote, AlertTriangle, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
+import { Order, Product, OrderStatus } from '@/lib/types';
+import Image from 'next/image';
+import { formatPKR } from '@/lib/utils';
+
+// A size counts as low on stock at or below this many units.
+const LOW_STOCK_UNITS = 3;
 
 export default function AdminDashboard() {
-  const orders = OrderService.getAll();
-  const products = ProductService.getAll();
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    Promise.all([
+      fetch('/api/orders?pageSize=50').then(res => res.json()),
+      fetch('/api/admin/products').then(res => res.json())
+    ]).then(([ordersData, productsData]) => {
+      if (ordersData && Array.isArray(ordersData.orders)) {
+        setOrders(ordersData.orders);
+      }
+      if (Array.isArray(productsData)) {
+        setProducts(productsData);
+      }
+    }).catch(err => {
+      console.error('Failed to load admin stats:', err);
+    }).finally(() => {
+      setLoading(false);
+    });
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
   
-  const totalRevenue = orders.reduce((acc, o) => acc + o.totalAmount, 0);
+  // Cancelled and returned orders bring in no money.
+  const totalRevenue = orders
+    .filter(o => o.status !== 'cancelled' && o.status !== 'returned')
+    .reduce((acc, o) => acc + o.totalAmount, 0);
   const totalSales = orders.length;
+  const lowStockSizes = products
+    .filter(p => p.is_active)
+    .flatMap(p => p.variants.filter(v => v.is_active && v.stock <= LOW_STOCK_UNITS));
   
-  const statusColors = {
+  const statusColors: Record<OrderStatus, string> = {
     pending: 'bg-yellow-500/20 text-yellow-500',
-    confirmed: 'bg-blue-500/20 text-blue-500',
+    confirmed_via_call: 'bg-blue-500/20 text-blue-500',
     shipped: 'bg-purple-500/20 text-purple-500',
     delivered: 'bg-green-500/20 text-green-500',
+    returned: 'bg-orange-500/20 text-orange-500',
     cancelled: 'bg-red-500/20 text-red-500',
   };
 
@@ -30,6 +70,12 @@ export default function AdminDashboard() {
         <div className="flex gap-4">
           <Link href="/admin/products">
             <Badge variant="outline" className="h-8 px-4 border-primary text-primary cursor-pointer hover:bg-primary/10">Manage Products</Badge>
+          </Link>
+          <Link href="/admin/orders">
+            <Badge variant="outline" className="h-8 px-4 cursor-pointer hover:bg-primary/10">Orders</Badge>
+          </Link>
+          <Link href="/admin/settings">
+            <Badge variant="outline" className="h-8 px-4 cursor-pointer hover:bg-primary/10">Fees &amp; Coupons</Badge>
           </Link>
           <Link href="/">
             <Badge variant="outline" className="h-8 px-4 cursor-pointer">View Store</Badge>
@@ -42,11 +88,11 @@ export default function AdminDashboard() {
           <Card className="rounded-none border-l-4 border-l-primary">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Total Revenue</CardTitle>
-              <DollarSign className="w-4 h-4 text-primary" />
+              <Banknote className="w-4 h-4 text-primary" />
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold font-headline">${totalRevenue.toLocaleString()}.00</div>
-              <p className="text-[10px] text-muted-foreground mt-1 flex items-center"><TrendingUp className="w-3 h-3 mr-1 text-green-500" /> +12% from last month</p>
+              <div className="text-3xl font-bold font-headline">{formatPKR(totalRevenue)}</div>
+              <p className="text-[10px] text-muted-foreground mt-1">Last {totalSales} orders, excluding cancelled and returned</p>
             </CardContent>
           </Card>
           
@@ -57,7 +103,7 @@ export default function AdminDashboard() {
             </CardHeader>
             <CardContent>
               <div className="text-3xl font-bold font-headline">{totalSales}</div>
-              <p className="text-[10px] text-muted-foreground mt-1">Orders placed to date</p>
+              <p className="text-[10px] text-muted-foreground mt-1">Most recent orders loaded</p>
             </CardContent>
           </Card>
 
@@ -67,19 +113,19 @@ export default function AdminDashboard() {
               <Package className="w-4 h-4 text-purple-500" />
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold font-headline">{products.length}</div>
-              <p className="text-[10px] text-muted-foreground mt-1">Fragrances in catalog</p>
+              <div className="text-3xl font-bold font-headline">{products.filter(p => p.is_active).length}</div>
+              <p className="text-[10px] text-muted-foreground mt-1">Live in store ({products.length} in total)</p>
             </CardContent>
           </Card>
 
           <Card className="rounded-none border-l-4 border-l-green-500">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Customer Growth</CardTitle>
-              <TrendingUp className="w-4 h-4 text-green-500" />
+              <CardTitle className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Low Stock</CardTitle>
+              <AlertTriangle className="w-4 h-4 text-green-500" />
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold font-headline">84</div>
-              <p className="text-[10px] text-muted-foreground mt-1">+5 new today</p>
+              <div className="text-3xl font-bold font-headline">{lowStockSizes.length}</div>
+              <p className="text-[10px] text-muted-foreground mt-1">Sizes with {LOW_STOCK_UNITS} or fewer units</p>
             </CardContent>
           </Card>
         </div>
@@ -104,7 +150,7 @@ export default function AdminDashboard() {
                         <span className={`text-[10px] font-bold uppercase tracking-widest px-2 py-1 ${statusColors[order.status]}`}>
                           {order.status}
                         </span>
-                        <p className="font-bold text-sm">${order.totalAmount}</p>
+                        <p className="font-bold text-sm">{formatPKR(order.totalAmount)}</p>
                         <ChevronRight className="w-4 h-4 text-muted-foreground" />
                       </div>
                     </div>
@@ -127,11 +173,15 @@ export default function AdminDashboard() {
                    <div key={product.id} className="p-4 flex items-center justify-between">
                      <div className="flex items-center gap-3">
                         <div className="w-10 h-10 relative bg-muted border">
-                           <Image src={product.images[0]} alt={product.name} fill className="object-cover" />
+                           {product.images?.[0] && (
+                             <Image src={product.images[0]} alt={product.name} fill className="object-cover" />
+                           )}
                         </div>
                         <div>
                           <p className="font-bold text-sm">{product.name}</p>
-                          <p className="text-[10px] text-muted-foreground uppercase">{product.category}</p>
+                          <p className="text-[10px] text-muted-foreground uppercase">
+                            {product.category}{!product.is_active && ' · Hidden'}
+                          </p>
                         </div>
                      </div>
                      <div className="text-right">

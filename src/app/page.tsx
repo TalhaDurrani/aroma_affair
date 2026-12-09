@@ -3,12 +3,17 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Navbar } from '@/components/layout/Navbar';
 import { Button } from '@/components/ui/button';
-import { ProductService } from '@/lib/store';
+import { createClient } from '@/lib/supabase/server';
+import { getActiveProducts } from '@/lib/supabase/queries/products';
 import { ArrowRight, Minus, Quote, Globe, Award, Sparkles } from 'lucide-react';
 import data from '@/app/lib/placeholder-images.json';
+import { formatPKR } from '@/lib/utils';
+import { priceRange } from '@/lib/pricing';
 
-export default function HomePage() {
-  const products = ProductService.getAll();
+export default async function HomePage() {
+  const supabase = await createClient();
+  const products = await getActiveProducts(supabase).catch(() => []);
+
   const heroImg = data.placeholderImages.find(i => i.id === 'hero-bg')?.imageUrl || '';
 
   return (
@@ -93,12 +98,14 @@ export default function HomePage() {
             {products[0] && (
               <div className="md:col-span-7 space-y-8">
                 <Link href={`/product/${products[0].id}`} className="group editorial-card block aspect-[4/5] bg-muted relative">
-                  <Image 
-                    src={products[0].images[0]} 
-                    alt={products[0].name}
-                    fill
-                    className="object-cover card-image transition-transform duration-1000"
-                  />
+                  {products[0].images?.[0] && (
+                    <Image
+                      src={products[0].images[0]}
+                      alt={products[0].name}
+                      fill
+                      className="object-cover card-image transition-transform duration-1000"
+                    />
+                  )}
                   <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-500"></div>
                 </Link>
                 <div className="flex justify-between items-end">
@@ -117,17 +124,19 @@ export default function HomePage() {
               {products.slice(1, 3).map((product, idx) => (
                 <div key={product.id} className={`${idx % 2 !== 0 ? 'md:pl-20' : ''} space-y-6`}>
                   <Link href={`/product/${product.id}`} className="group editorial-card block aspect-[3/4] bg-muted relative">
-                    <Image 
-                      src={product.images[0]} 
-                      alt={product.name}
-                      fill
-                      className="object-cover card-image transition-transform duration-1000"
-                    />
+                    {product.images?.[0] && (
+                      <Image
+                        src={product.images[0]}
+                        alt={product.name}
+                        fill
+                        className="object-cover card-image transition-transform duration-1000"
+                      />
+                    )}
                   </Link>
                   <div>
                     <span className="text-[10px] uppercase tracking-widest text-primary font-bold">{product.category}</span>
                     <h4 className="text-2xl font-headline font-bold">{product.name}</h4>
-                    <p className="text-xs text-muted-foreground mt-2 uppercase tracking-widest">From ${Math.min(...product.variants.map(v => v.price))}</p>
+                    <p className="text-xs text-muted-foreground mt-2 uppercase tracking-widest">{priceRange(product.variants) ? `From ${formatPKR(priceRange(product.variants)!.min)}` : 'Unavailable'}</p>
                   </div>
                 </div>
               ))}
@@ -185,9 +194,9 @@ export default function HomePage() {
                   className="object-cover"
                  />
                  <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
-                    <Link href="/concierge">
+                    <Link href="/shop">
                       <Button variant="outline" className="h-16 px-12 text-white border-white hover:bg-white hover:text-black rounded-none uppercase tracking-ultra text-xs">
-                        Private Consultation
+                        Explore Collection
                       </Button>
                     </Link>
                  </div>
@@ -234,7 +243,7 @@ export default function HomePage() {
             <div className="flex flex-col gap-4 text-[10px] font-bold uppercase tracking-ultra">
               <Link href="/shop" className="hover:text-primary transition-colors">Catalog</Link>
               <Link href="/about" className="hover:text-primary transition-colors">Heritage History</Link>
-              <Link href="/contact" className="hover:text-primary transition-colors">Bespoke Concierge</Link>
+              <Link href="/track-order" className="hover:text-primary transition-colors">Track Order</Link>
             </div>
             <div className="flex flex-col gap-4 text-[10px] font-bold uppercase tracking-ultra">
               <span className="text-primary/40">Paris • London • New York • Grasse</span>

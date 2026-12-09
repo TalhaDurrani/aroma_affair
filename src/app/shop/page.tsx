@@ -1,26 +1,53 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Navbar } from '@/components/layout/Navbar';
-import { ProductService } from '@/lib/store';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Category } from '@/lib/types';
+import { Category, Product } from '@/lib/types';
 import { Minus } from 'lucide-react';
+import { formatPKR } from '@/lib/utils';
+import { priceRange } from '@/lib/pricing';
 
 export default function ShopPage() {
-  const allProducts = ProductService.getAll();
+  const [products, setProducts] = useState<Product[]>([]);
   const [filter, setFilter] = useState<Category | 'All'>('All');
   const [sortBy, setSortBy] = useState('newest');
 
-  const filteredProducts = allProducts
+  useEffect(() => {
+    // 1. Try to load cached products from localStorage first
+    const cached = localStorage.getItem('aroma-products-cache');
+    if (cached) {
+      try {
+        setProducts(JSON.parse(cached));
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    // 2. Fetch fresh products from DB in background
+    fetch('/api/products')
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data)) {
+          setProducts(data);
+          localStorage.setItem('aroma-products-cache', JSON.stringify(data));
+        }
+      })
+      .catch((err) => console.error('Error fetching products:', err));
+  }, []);
+
+  const filteredProducts = products
     .filter(p => filter === 'All' || p.category === filter)
     .sort((a, b) => {
-      if (sortBy === 'price-low') return Math.min(...a.variants.map(v => v.price)) - Math.min(...b.variants.map(v => v.price));
-      if (sortBy === 'price-high') return Math.min(...b.variants.map(v => v.price)) - Math.min(...a.variants.map(v => v.price));
-      return 0;
+      // Products with no live size sort last.
+      const pa = priceRange(a.variants)?.min ?? Number.MAX_SAFE_INTEGER;
+      const pb = priceRange(b.variants)?.min ?? Number.MAX_SAFE_INTEGER;
+      if (sortBy === 'price-low') return pa - pb;
+      if (sortBy === 'price-high') return pb - pa;
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
     });
 
   return (
@@ -74,12 +101,14 @@ export default function ShopPage() {
           {filteredProducts.map((product) => (
             <Link key={product.id} href={`/product/${product.id}`} className="group space-y-6">
               <div className="relative aspect-[3/4] overflow-hidden bg-muted editorial-card border border-white/5">
-                <Image 
-                  src={product.images[0]} 
-                  alt={product.name}
-                  fill
-                  className="object-cover card-image transition-transform duration-1000"
-                />
+                {product.images?.[0] && (
+                  <Image
+                    src={product.images[0]}
+                    alt={product.name}
+                    fill
+                    className="object-cover card-image transition-transform duration-1000"
+                  />
+                )}
                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-500"></div>
                 <div className="absolute bottom-0 left-0 w-full p-6 translate-y-full group-hover:translate-y-0 transition-transform duration-700 bg-gradient-to-t from-black/60 to-transparent">
                   <span className="text-[10px] font-bold tracking-ultra text-white uppercase">Discover Edition</span>
@@ -88,11 +117,13 @@ export default function ShopPage() {
               <div className="space-y-2">
                 <div className="flex justify-between items-baseline">
                   <h3 className="font-headline font-bold text-xl group-hover:text-primary transition-colors">{product.name}</h3>
-                  <span className="text-[10px] font-bold tracking-widest text-primary italic">${Math.min(...product.variants.map(v => v.price))}</span>
+                  <span className="text-[10px] font-bold tracking-widest text-primary italic">
+                    {priceRange(product.variants) ? `From ${formatPKR(priceRange(product.variants)!.min)}` : 'Unavailable'}
+                  </span>
                 </div>
                 <div className="flex justify-between items-center text-[8px] font-bold uppercase tracking-ultra text-muted-foreground/60 border-t border-primary/5 pt-2">
                   <span>{product.category}</span>
-                  <span>{product.variants.length} Formats</span>
+                  <span>{product.variants.filter(v => v.is_active).length} Formats</span>
                 </div>
               </div>
             </Link>

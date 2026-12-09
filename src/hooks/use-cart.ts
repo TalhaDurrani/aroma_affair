@@ -1,7 +1,6 @@
-
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Product, ProductVariant } from '@/lib/types';
 
 export interface CartItem {
@@ -12,78 +11,111 @@ export interface CartItem {
   size: string;
   price: number;
   quantity: number;
+  /** Units in stock when the item was added; the server re-checks at checkout. */
+  stock: number;
   image: string;
 }
 
+const STORAGE_KEY = 'aroma-cart';
+const CHANGE_EVENT = 'aroma-cart-change';
+
+function readCart(): CartItem[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (i) =>
+        i &&
+        typeof i.variantId === 'string' &&
+        typeof i.price === 'number' &&
+        Number.isInteger(i.quantity) &&
+        i.quantity > 0
+    );
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Shopping bag kept in localStorage. Every component using this hook sees
+ * the same bag: changes are broadcast to the page (and to other tabs via
+ * the storage event), so the navbar badge updates straight away.
+ */
 export function useCart() {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
-    const savedCart = localStorage.getItem('aroma-cart');
-    if (savedCart) {
-      setCart(JSON.parse(savedCart));
-    }
+    const sync = () => setCart(readCart());
+    sync();
     setIsLoaded(true);
+    window.addEventListener(CHANGE_EVENT, sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener(CHANGE_EVENT, sync);
+      window.removeEventListener('storage', sync);
+    };
   }, []);
 
-  const saveCart = (newCart: CartItem[]) => {
+  const saveCart = useCallback((newCart: CartItem[]) => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(newCart));
     setCart(newCart);
-    localStorage.setItem('aroma-cart', JSON.stringify(newCart));
-  };
+    window.dispatchEvent(new Event(CHANGE_EVENT));
+  }, []);
 
-  const addItem = (product: Product, variant: ProductVariant, quantity: number = 1) => {
+  /** Adds up to the available stock. Returns how many units were actually added. */
+  const addItem = (product: Product, variant: ProductVariant, quantity: number = 1): number => {
+    const current = readCart();
     const cartId = `${product.id}-${variant.id}`;
-    const existing = cart.find(i => i.id === cartId);
-    
+    const existing = current.find((i) => i.id === cartId);
+    const already = existing?.quantity ?? 0;
+    const toAdd = Math.max(0, Math.min(quantity, variant.stock - already));
+    if (toAdd === 0) return 0;
+
     if (existing) {
-      const newCart = cart.map(i => i.id === cartId ? { ...i, quantity: i.quantity + quantity } : i);
-      saveCart(newCart);
+      saveCart(
+        current.map((i) =>
+          i.id === cartId ? { ...i, quantity: i.quantity + toAdd, stock: variant.stock, price: variant.price } : i
+        )
+      );
     } else {
-      const newItem: CartItem = {
-        id: cartId,
-        productId: product.id,
-        variantId: variant.id,
-        name: product.name,
-        size: variant.size,
-        price: variant.price,
-        quantity,
-        image: product.images[0]
-      };
-      saveCart([...cart, newItem]);
+      saveCart([
+        ...current,
+        {
+          id: cartId,
+          productId: product.id,
+          variantId: variant.id,
+          name: product.name,
+          size: variant.size,
+          price: variant.price,
+          quantity: toAdd,
+          stock: variant.stock,
+          image: product.images[0] ?? '',
+        },
+      ]);
     }
+    return toAdd;
   };
 
   const removeItem = (cartId: string) => {
-    saveCart(cart.filter(i => i.id !== cartId));
+    saveCart(readCart().filter((i) => i.id !== cartId));
   };
 
   const updateQuantity = (cartId: string, delta: number) => {
-    const newCart = cart.map(i => {
-      if (i.id === cartId) {
-        const newQty = Math.max(1, i.quantity + delta);
-        return { ...i, quantity: newQty };
-      }
-      return i;
-    });
-    saveCart(newCart);
+    saveCart(
+      readCart().map((i) => {
+        if (i.id !== cartId) return i;
+        const max = typeof i.stock === 'number' ? i.stock : i.quantity;
+        return { ...i, quantity: Math.min(max, Math.max(1, i.quantity + delta)) };
+      })
+    );
   };
 
-  const clearCart = () => {
-    saveCart([]);
-  };
+  const clearCart = () => saveCart([]);
 
-  const total = cart.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+  const total = cart.reduce((acc, item) => acc + item.price * item.quantity, 0);
   const itemsCount = cart.reduce((acc, item) => acc + item.quantity, 0);
 
-  return {
-    cart,
-    addItem,
-    removeItem,
-    updateQuantity,
-    clearCart,
-    total,
-    itemsCount,
-    isLoaded
-  };
+  return { cart, addItem, removeItem, updateQuantity, clearCart, total, itemsCount, isLoaded };
 }

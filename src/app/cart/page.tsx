@@ -8,11 +8,17 @@ import { useCart } from '@/hooks/use-cart';
 import { Button } from '@/components/ui/button';
 import { Trash2, Plus, Minus, ArrowRight } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
+import { formatPKR } from '@/lib/utils';
+import { computeTotals } from '@/lib/pricing';
+import { useStoreSettings } from '@/hooks/use-store-settings';
 
 export default function CartPage() {
   const { cart, removeItem, updateQuantity, total, isLoaded } = useCart();
+  const { settings } = useStoreSettings();
 
   if (!isLoaded) return null;
+
+  const totals = settings ? computeTotals({ subtotal: total, settings }) : null;
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -41,7 +47,7 @@ export default function CartPage() {
                         <h3 className="text-lg font-headline font-bold">{item.name}</h3>
                         <p className="text-sm text-muted-foreground uppercase tracking-widest">{item.size}</p>
                       </div>
-                      <p className="font-bold text-lg text-primary">${item.price * item.quantity}.00</p>
+                      <p className="font-bold text-lg text-primary">{formatPKR(item.price * item.quantity)}</p>
                     </div>
                     
                     <div className="flex justify-between items-center mt-4">
@@ -55,10 +61,12 @@ export default function CartPage() {
                           <Minus className="w-3 h-3" />
                         </Button>
                         <span className="w-12 text-center text-sm font-bold">{item.quantity}</span>
-                        <Button 
-                          variant="ghost" 
-                          size="icon" 
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           className="rounded-none"
+                          aria-label="Add one"
+                          disabled={typeof item.stock === 'number' && item.quantity >= item.stock}
                           onClick={() => updateQuantity(item.id, 1)}
                         >
                           <Plus className="w-3 h-3" />
@@ -78,17 +86,23 @@ export default function CartPage() {
               <div className="space-y-4 text-sm">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Subtotal</span>
-                  <span>${total}.00</span>
+                  <span>{formatPKR(total)}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-muted-foreground">Shipping</span>
-                  <span className="text-green-600 font-bold uppercase tracking-widest text-[10px]">Complimentary</span>
+                  <span className="text-muted-foreground">Delivery</span>
+                  <span>{totals ? (totals.delivery > 0 ? formatPKR(totals.delivery) : 'Free') : '…'}</span>
                 </div>
+                {settings?.free_delivery_threshold != null && totals && totals.delivery > 0 && (
+                  <p className="text-xs text-muted-foreground">
+                    Free delivery on orders of {formatPKR(settings.free_delivery_threshold)} or more.
+                  </p>
+                )}
                 <Separator />
                 <div className="flex justify-between text-lg font-bold">
                   <span>Total</span>
-                  <span className="text-primary">${total}.00</span>
+                  <span className="text-primary">{totals ? formatPKR(totals.total) : formatPKR(total)}</span>
                 </div>
+                <p className="text-[10px] text-muted-foreground">Coupons and gift wrapping are added at checkout.</p>
               </div>
               <Link href="/checkout" className="block w-full">
                 <Button className="w-full h-14 rounded-none uppercase tracking-widest font-bold text-lg">
