@@ -23,7 +23,7 @@ import type { Order, OrderStatus } from '@/lib/types';
 import { formatPKR } from '@/lib/utils';
 import { OrderTotals } from '@/components/order/OrderTotals';
 
-const TRACKING_ID_RE = /^ORD-[A-Za-z0-9_-]{6,20}$/;
+const TRACKING_ID_RE = /^ORD-[A-Z0-9]{6,20}$/;
 
 const STATUS_META: Record<
   OrderStatus,
@@ -76,7 +76,9 @@ export default function TrackOrderPage() {
 
   const handleLookup = async (e: FormEvent) => {
     e.preventDefault();
-    const id = trackingId.trim();
+    // Codes are upper-case; accept what people paste or type (spaces, lower case, no prefix).
+    const raw = trackingId.trim().toUpperCase().replace(/\s+/g, '');
+    const id = raw.startsWith('ORD-') ? raw : `ORD-${raw.replace(/^ORD/, '')}`;
     setError(null);
     setOrder(null);
     setSearched(true);
@@ -138,7 +140,7 @@ export default function TrackOrderPage() {
                   <Input
                     id="trackingId"
                     value={trackingId}
-                    onChange={(e) => setTrackingId(e.target.value)}
+                    onChange={(e) => setTrackingId(e.target.value.toUpperCase())}
                     placeholder="ORD-XXXXXXXXX"
                     autoComplete="off"
                     spellCheck={false}

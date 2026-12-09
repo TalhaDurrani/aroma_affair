@@ -7,7 +7,6 @@ export type OrderStatus =
   | 'delivered'
   | 'returned'
   | 'cancelled';
-export type UserRole = 'customer' | 'manager' | 'superadmin';
 
 export interface ProductVariant {
   id: string;
@@ -67,48 +66,6 @@ export interface Order {
   status: OrderStatus;
   createdAt: string;
   items?: OrderItem[];
-}
-
-export interface Profile {
-  id: string;
-  email: string;
-  first_name: string;
-  last_name: string;
-  phone?: string;
-  role: UserRole;
-  created_at: string;
-}
-
-export interface UserAddress {
-  id: string;
-  user_id: string;
-  address_line: string;
-  city: string;
-  state?: string;
-  postal_code?: string;
-  country: string;
-  is_default: boolean;
-  created_at: string;
-}
-
-export interface Review {
-  id: string;
-  product_id: string;
-  user_id: string;
-  rating: number;
-  comment?: string;
-  is_approved: boolean;
-  created_at: string;
-  profiles?: Pick<Profile, 'first_name'>;
-  products?: Pick<Product, 'name'>;
-}
-
-export interface WishlistItem {
-  id: string;
-  user_id: string;
-  product_id: string;
-  created_at: string;
-  products?: Product;
 }
 
 export interface Coupon {

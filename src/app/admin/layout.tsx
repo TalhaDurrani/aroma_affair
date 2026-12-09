@@ -1,14 +1,20 @@
-import { redirect } from 'next/navigation';
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 
 // Read the session on every request; never serve a cached admin page.
 export const dynamic = 'force-dynamic';
 
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
+
 /**
  * Server-side gate for every /admin page. The middleware checks too, but
  * this layout does not depend on it: a request that slips past the
- * middleware still gets redirected here. Admin data is also protected by
- * requireAdmin() in each API route and by RLS in the database.
+ * middleware still gets "page not found" here, never a hint that an admin
+ * area exists. Admin data is also protected by requireAdmin() in each API
+ * route and by RLS in the database.
  */
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
@@ -17,7 +23,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   } = await supabase.auth.getUser();
 
   if (!user) {
-    redirect('/atelier-entry-gate?next=/admin');
+    notFound();
   }
 
   const { data: admin } = await supabase
@@ -27,7 +33,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     .maybeSingle();
 
   if (!admin) {
-    redirect('/');
+    notFound();
   }
 
   return <>{children}</>;

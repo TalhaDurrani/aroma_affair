@@ -30,17 +30,8 @@ create index if not exists idx_order_items_orderid
 create index if not exists idx_product_variants_productid
   on public.product_variants ("productId");
 
-create index if not exists idx_wishlists_user_id
-  on public.wishlists (user_id);
-
-create index if not exists idx_wishlists_productid
-  on public.wishlists ("productId");
-
-create index if not exists idx_reviews_productid
-  on public.reviews ("productId");
-
-create index if not exists idx_reviews_user_id
-  on public.reviews (user_id);
+-- (Indexes for wishlists and reviews were removed: those features need
+-- customer accounts, which the store does not use.)
 
 
 -- 2. Atomic order creation function -----------------------------------

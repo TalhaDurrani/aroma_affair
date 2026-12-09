@@ -23,10 +23,11 @@ export async function requireAdmin(): Promise<AdminGuardResult> {
     error: userError,
   } = await supabase.auth.getUser();
 
+  // Non-admins get the same answer as for a route that doesn't exist.
   if (userError || !user) {
     return {
       ok: false,
-      response: NextResponse.json({ error: 'Unauthorized' }, { status: 401 }),
+      response: NextResponse.json({ error: 'Not found' }, { status: 404 }),
     };
   }
 
@@ -34,12 +35,12 @@ export async function requireAdmin(): Promise<AdminGuardResult> {
     .from('admins')
     .select('id, username')
     .eq('id', user.id)
-    .single();
+    .maybeSingle();
 
   if (adminError || !admin) {
     return {
       ok: false,
-      response: NextResponse.json({ error: 'Forbidden' }, { status: 403 }),
+      response: NextResponse.json({ error: 'Not found' }, { status: 404 }),
     };
   }
 

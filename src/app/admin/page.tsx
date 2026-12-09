@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Order, Product, OrderStatus } from '@/lib/types';
 import Image from 'next/image';
 import { formatPKR } from '@/lib/utils';
+import { SignOutButton } from '@/components/admin/SignOutButton';
 
 // A size counts as low on stock at or below this many units.
 const LOW_STOCK_UNITS = 3;
@@ -80,6 +81,7 @@ export default function AdminDashboard() {
           <Link href="/">
             <Badge variant="outline" className="h-8 px-4 cursor-pointer">View Store</Badge>
           </Link>
+          <SignOutButton />
         </div>
       </header>
 

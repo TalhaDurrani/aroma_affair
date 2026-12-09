@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, Suspense } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,10 +11,7 @@ import { Lock, Mail, Loader2 } from 'lucide-react';
 
 function AdminLoginForm() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  // Only same-site paths: never follow a full URL or //host from the query string.
-  const requested = searchParams.get('next') ?? '';
-  const next = /^\/(?![/\\])/.test(requested) ? requested : '/admin';
+  const next = '/admin';
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -34,11 +31,11 @@ function AdminLoginForm() {
         .from('admins')
         .select('id, username')
         .eq('id', data.user.id)
-        .single();
+        .maybeSingle();
 
       if (adminError || !adminRecord) {
         await supabase.auth.signOut();
-        throw new Error('Access denied. This portal is for authorized administrators only.');
+        throw new Error('not-admin');
       }
 
       toast({
@@ -48,11 +45,13 @@ function AdminLoginForm() {
 
       router.push(next);
       router.refresh();
-    } catch (error: any) {
+    } catch {
+      // Same message for a wrong password and a non-admin account, so the
+      // page never tells anyone which emails exist.
       toast({
         variant: 'destructive',
-        title: 'Access Denied',
-        description: error.message || 'Invalid credentials or insufficient permissions.',
+        title: 'Sign-in failed',
+        description: 'Invalid email or password.',
       });
     } finally {
       setLoading(false);

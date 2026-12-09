@@ -15,7 +15,7 @@ const ALLOWED_STATUSES: OrderStatus[] = [
 
 /**
  * Public — used by the order confirmation page and the /track-order
- * flow. Lookup requires the full nanoid order id, so it cannot be
+ * flow. Lookup requires the full random tracking code, so it cannot be
  * enumerated.
  *
  * Row-level security decides what comes back: the customer who owns the

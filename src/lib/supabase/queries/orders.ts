@@ -1,5 +1,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { nanoid } from 'nanoid';
+import { customAlphabet } from 'nanoid';
+
+// Tracking codes customers type in: upper-case letters and digits without
+// look-alikes (no 0/O, 1/I/L). 10 characters = 31^10 (about 8 x 10^14) codes.
+const trackingCode = customAlphabet('23456789ABCDEFGHJKMNPQRSTUVWXYZ', 10);
 import type { Order, OrderItem, OrderStatus } from '@/lib/types';
 
 // ─── DB row shapes ────────────────────────────────────────────────────────────
@@ -117,7 +121,7 @@ export async function createOrderSafely(
     throw new Error('Order must contain at least one item');
   }
 
-  const orderId = `ORD-${nanoid(9)}`;
+  const orderId = `ORD-${trackingCode()}`;
 
   const { error } = await supabase.rpc('create_order_with_stock', {
     p_order_id: orderId,

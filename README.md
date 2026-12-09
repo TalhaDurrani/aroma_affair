@@ -12,28 +12,27 @@ Built with Next.js 15 (App Router), React 19, Tailwind CSS and Supabase (Postgre
    npm install
    ```
 
-2. Create `.env.local` with your Supabase project's values:
+2. Copy `.env.example` to `.env` and fill it in. `ADMIN_LOGIN_PATH` is the secret address of the admin sign-in page; pick something long and random, like `/studio-` followed by 24 random letters.
+
+3. Set up the database. This applies every migration in `supabase/migrations/`, oldest first, in one transaction:
 
    ```bash
-   NEXT_PUBLIC_SUPABASE_URL=https://<project>.supabase.co
-   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<publishable or anon key>
-   # Only for scripts/add-admin.mjs. Never commit it, never expose it to the browser.
-   SUPABASE_SERVICE_ROLE_KEY=<service role key>
+   npm run db:setup
    ```
 
-3. Apply the database migrations in `supabase/migrations/`, oldest first, in the Supabase SQL editor:
-
-   1. `20260616_atomic_orders_and_indexes.sql`
-   2. `20261209_secure_orders_and_rls.sql`
-   3. `20261210_settings_coupons_stock.sql`
-
-   Then open Admin > Fees & Coupons and check the delivery and gift-wrap fees.
-
-4. Make your account an admin:
+   To start from an empty store instead, deleting every product, order, coupon and user (this cannot be undone):
 
    ```bash
-   npm run admin:add -- <auth-user-id> [username]
+   npm run db:setup -- --wipe --yes
    ```
+
+4. Create the admin account. It prints the email, a new random password and the sign-in address once:
+
+   ```bash
+   npm run admin:create -- you@example.com
+   ```
+
+   Run it again with the same email to reset the password.
 
 5. Run it:
 
@@ -41,18 +40,32 @@ Built with Next.js 15 (App Router), React 19, Tailwind CSS and Supabase (Postgre
    npm run dev
    ```
 
+## How customers order
+
+No account is needed. At checkout the shopper gives their name, phone and address and pays cash on delivery. Each order gets a tracking code such as `ORD-7KQ2MX9PHT`, shown on the confirmation page. Anyone with the code can paste it into **Track Order** to see the order status. The tracking view leaves out the address, phone, email and notes.
+
+## Admin access
+
+The admin screens are hidden:
+
+- The sign-in page only opens at the secret `ADMIN_LOGIN_PATH`. Its real route answers "page not found".
+- `/admin` and all admin APIs answer "page not found" to anyone who isn't a signed-in admin. Nothing on the site links to them.
+- A failed sign-in always says "Invalid email or password", whether or not the email exists.
+
+To move the sign-in page, change `ADMIN_LOGIN_PATH` and restart or redeploy.
+
 ## Where things are
 
 | Path | What |
 |---|---|
 | `/shop`, `/product/[id]`, `/cart`, `/checkout` | Storefront |
 | `/track-order`, `/order-confirmation/[id]` | Order lookup by tracking ID |
-| `/atelier-entry-gate` | Admin sign-in |
+| `ADMIN_LOGIN_PATH` (secret) | Admin sign-in |
 | `/admin` | Dashboard, products, orders, fees and coupons |
 | `src/app/api/` | API routes |
 | `src/lib/supabase/` | Supabase clients and queries |
 | `supabase/migrations/` | Database functions, row-level security, settings |
-| `scripts/add-admin.mjs` | Grants admin to a user (needs the service-role key) |
+| `scripts/` | Database setup and admin creation |
 | `docs/blueprint.md` | Original product and style brief |
 | `docs/spec/` | Requirements, design and task plan for the full app |
 
@@ -81,7 +94,8 @@ The order total is always calculated by the database function `create_order_with
 | `npm run build` | Production build (fails on type or lint errors) |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript |
-| `npm run admin:add` | Grant admin to an existing user |
+| `npm run db:setup` | Apply migrations (`-- --wipe --yes` to empty the store first) |
+| `npm run admin:create` | Create the admin account or reset its password |
 
 ## Status
 
@@ -89,7 +103,6 @@ Working: storefront, cart, guest checkout (cash on delivery), order tracking, ad
 
 Not built yet (see `docs/spec/tasks.md`; its checkboxes predate this work):
 
-- Customer accounts: sign-up, sign-in, profile, saved addresses, order history
-- Wishlist screens (queries exist in `src/lib/supabase/queries/wishlist.ts`)
-- Product reviews and admin review moderation
 - Automated tests
+
+Left out on purpose: customer accounts, wishlists and reviews. Customers order as guests and track with their code.
