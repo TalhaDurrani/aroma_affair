@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { LayoutDashboard, Receipt, FlaskConical, SlidersHorizontal, Store, LogOut } from 'lucide-react';
+import { LayoutDashboard, Receipt, FlaskConical, SlidersHorizontal, Store, LogOut, ChartNoAxesColumn } from 'lucide-react';
 import { supabase } from '@/lib/supabase/client';
 import { LiquidIndicator } from '@/components/motion/LiquidIndicator';
 import { cn } from '@/lib/utils';
@@ -12,6 +12,7 @@ export const ADMIN_NAV = [
   { href: '/admin', label: 'Overview', icon: LayoutDashboard },
   { href: '/admin/orders', label: 'Orders', icon: Receipt },
   { href: '/admin/products', label: 'Products', icon: FlaskConical },
+  { href: '/admin/analytics', label: 'Analytics', icon: ChartNoAxesColumn },
   { href: '/admin/settings', label: 'Fees & coupons', icon: SlidersHorizontal },
 ];
 
@@ -118,7 +119,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         aria-label="Admin"
         className="md:hidden fixed bottom-4 inset-x-4 z-40 h-[4.25rem] rounded-full bg-ink/95 backdrop-blur-xl p-2 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.5)]"
       >
-        <ul className="relative grid grid-cols-4 h-full gap-1">
+        <ul className="relative grid grid-cols-5 h-full gap-1">
           <LiquidIndicator active={active} className="bg-white" />
           {ADMIN_NAV.map((n, i) => {
             const Icon = n.icon;

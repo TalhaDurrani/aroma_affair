@@ -1,4 +1,12 @@
-import type { ProductVariant, StoreSettings } from '@/lib/types';
+import type { Product, ProductVariant, StoreSettings } from '@/lib/types';
+
+// Matches the order RPC. Keep both in step when changing bag limits.
+export const MAX_ORDER_LINES = 20;
+export const MAX_VARIANT_QUANTITY = 20;
+
+export function cartQuantityLimit(stock: number) {
+  return Math.max(0, Math.min(stock, MAX_VARIANT_QUANTITY));
+}
 
 /**
  * Order totals as the shopper sees them before placing the order.
@@ -55,4 +63,14 @@ export function priceRange(
   const prices = (variants ?? []).filter((v) => v.is_active).map((v) => v.price);
   if (prices.length === 0) return null;
   return { min: Math.min(...prices), max: Math.max(...prices) };
+}
+
+export function compareProducts(a: Product, b: Product, sort: 'newest' | 'price-low' | 'price-high') {
+  const newest = () => Date.parse(b.createdAt) - Date.parse(a.createdAt);
+  if (sort === 'newest') return newest();
+  const aPrice = priceRange(a.variants)?.min;
+  const bPrice = priceRange(b.variants)?.min;
+  if (aPrice === undefined) return bPrice === undefined ? newest() : 1;
+  if (bPrice === undefined) return -1;
+  return (sort === 'price-low' ? aPrice - bPrice : bPrice - aPrice) || newest();
 }

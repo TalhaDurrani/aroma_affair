@@ -60,6 +60,7 @@ To move the sign-in page, change `ADMIN_LOGIN_PATH` and restart or redeploy.
 |---|---|
 | `/shop`, `/product/[id]`, `/cart`, `/checkout` | Storefront |
 | `/track-order`, `/order-confirmation/[id]` | Order lookup by tracking ID |
+| `/contact`, `/shipping-returns`, `/privacy` | Support and store policies |
 | `ADMIN_LOGIN_PATH` (secret) | Admin sign-in |
 | `/admin` | Dashboard, products, orders, fees and coupons |
 | `src/app/api/` | API routes |
@@ -78,6 +79,23 @@ Nothing is priced in code. The admin sets:
 - **Coupons** (percentage off the items' subtotal) in the same page.
 
 The order total is always calculated by the database function `create_order_with_stock`. The checkout page shows the same calculation (`src/lib/pricing.ts`) for display only.
+
+## Customer support and receipts
+
+- Set `SUPPORT_EMAIL`, `SUPPORT_PHONE` and `SUPPORT_WHATSAPP` to your business contact details. The contact page shows the sample details as placeholders until configured. Set `NEXT_PUBLIC_DELIVERY_ESTIMATE` once you have a delivery window you can publish.
+- Set `NEXT_PUBLIC_SITE_URL` to the public store domain for search, link previews and email receipts.
+- For email receipts, [verify a sending domain in Resend](https://resend.com/docs/dashboard/domains/introduction), then set server-only `RESEND_API_KEY` and `ORDER_RECEIPT_FROM` (for example, `Aroma Affaire <orders@yourdomain.com>`). Optionally set `ORDER_RECEIPT_REPLY_TO` to your support inbox. Use the sender domain's email settings to keep open and click tracking off for transactional receipts.
+- The store schedules an email after the order is saved. Customers can still view their receipt and copy the tracking code immediately. In Admin → Orders, open an order and choose **Send receipt email** to retry delivery. The email service deduplicates identical receipt requests for the same order for 24 hours.
+
+## Store analytics
+
+Apply `supabase/migrations/20261214_store_analytics.sql` before deploying the analytics update. Open **Admin → Analytics** to see the last 30 days of visits, page views, shop and product clicks, adds to bag, checkout visits, and placed orders.
+
+Traffic counts are estimated from browser sessions. Analytics stores event names and supported campaign tags, without customer contact details or tracking codes.
+
+## Cash reconciliation
+
+Apply `supabase/migrations/20261216_cash_reconciliation.sql` before deploying the order management update. Open an order under **Admin → Orders** to record cash received for a delivered order or undo an entry. The dashboard shows cash received and the amount still unrecorded for delivered orders. Use **Export cash CSV** on the Orders page to reconcile those amounts offline.
 
 ## Security model
 

@@ -10,7 +10,7 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-12">
           <div className="md:col-span-5 space-y-7">
             <p className="t-h1 max-w-sm">
-              A scent is the last thing people <span className="t-script text-rose">forget.</span>
+              Find a perfume that feels <span className="t-script text-rose">like you.</span>
             </p>
             <Link href="/shop" className="btn-white">
               Explore the collection <ArrowUpRight className="w-4 h-4" />
@@ -19,28 +19,27 @@ export function Footer() {
 
           <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8">
             <div className="space-y-4">
-              <p className="t-label text-white/45">Shop</p>
+              <p className="t-label text-white/65">Shop</p>
               <ul className="space-y-3 text-white/85">
                 <li><Link href="/shop" className="hover:text-white">All fragrances</Link></li>
-                <li><Link href="/shop?family=Women" className="hover:text-white">Pour Femme</Link></li>
-                <li><Link href="/shop?family=Men" className="hover:text-white">Pour Homme</Link></li>
-                <li><Link href="/shop?family=Unisex" className="hover:text-white">Shared</Link></li>
+                <li><Link href="/shop?family=Women" className="hover:text-white">Perfumes for women</Link></li>
+                <li><Link href="/shop?family=Men" className="hover:text-white">Perfumes for men</Link></li>
+                <li><Link href="/shop?family=Unisex" className="hover:text-white">Unisex perfumes</Link></li>
               </ul>
             </div>
             <div className="space-y-4">
-              <p className="t-label text-white/45">Help</p>
+              <p className="t-label text-white/65">Help</p>
               <ul className="space-y-3 text-white/85">
+                <li><Link href="/contact" className="hover:text-white">Contact support</Link></li>
+                <li><Link href="/shipping-returns" className="hover:text-white">Delivery &amp; returns</Link></li>
                 <li><Link href="/track-order" className="hover:text-white">Track an order</Link></li>
-                <li><Link href="/about" className="hover:text-white">Our story</Link></li>
-                <li><Link href="/cart" className="hover:text-white">Your bag</Link></li>
               </ul>
             </div>
-            <div className="space-y-4 col-span-2 sm:col-span-1">
-              <p className="t-label text-white/45">How it works</p>
-              <ul className="space-y-3 text-white/70 text-sm leading-relaxed">
-                <li>Cash on delivery across Pakistan</li>
-                <li>A call to confirm every order</li>
-                <li>Track with the code from checkout</li>
+            <div className="space-y-4">
+              <p className="t-label text-white/65">Aroma Affaire</p>
+              <ul className="space-y-3 text-white/85">
+                <li><Link href="/about" className="hover:text-white">Our story</Link></li>
+                <li><Link href="/privacy" className="hover:text-white">Privacy policy</Link></li>
               </ul>
             </div>
           </div>

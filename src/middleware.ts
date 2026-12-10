@@ -25,6 +25,12 @@ function adminLoginPath(): string | null {
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const loginPath = adminLoginPath();
+  const isAdminPage = pathname === '/admin' || pathname.startsWith('/admin/');
+  const isLoginRoute = pathname === LOGIN_ROUTE || pathname.startsWith(`${LOGIN_ROUTE}/`);
+
+  // Public storefront renders do not need a session lookup. Privileged API
+  // handlers verify and refresh their own sessions through requireAdmin.
+  if (!isAdminPage && !isLoginRoute && pathname !== loginPath) return NextResponse.next();
 
   let supabaseResponse = NextResponse.next({ request });
   const supabase = createServerClient(
@@ -60,7 +66,7 @@ export async function middleware(request: NextRequest) {
   }
 
   // The sign-in page's real route is never served directly.
-  if (pathname === LOGIN_ROUTE || pathname.startsWith(`${LOGIN_ROUTE}/`)) {
+  if (isLoginRoute) {
     return notFound();
   }
 
@@ -69,7 +75,7 @@ export async function middleware(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (pathname === '/admin' || pathname.startsWith('/admin/')) {
+  if (isAdminPage) {
     if (!user) return notFound();
 
     const { data: adminRecord } = await supabase

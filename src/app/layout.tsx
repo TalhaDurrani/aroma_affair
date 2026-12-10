@@ -1,33 +1,33 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
-import { Cormorant_Garamond, Outfit } from 'next/font/google';
+import localFont from 'next/font/local';
 import { Toaster } from '@/components/ui/toaster';
 import { RevealObserver } from '@/components/motion/RevealObserver';
+import { SITE_NAME, SITE_URL } from '@/lib/seo';
 
-// Self-hosted at build time: no request to Google from visitors' browsers.
-// Outfit, a soft geometric sans, carries the interface. Cormorant italic
-// appears only as an accent word and in the wordmark.
-const display = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: ['500'],
-  style: ['italic'],
+// Bundle the existing fonts so builds and visits can load them locally.
+const display = localFont({
+  src: './fonts/cormorant-garamond-500-italic.woff2',
+  weight: '500',
+  style: 'italic',
   variable: '--font-display',
   display: 'swap',
 });
-const sans = Outfit({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
+const sans = localFont({
+  src: './fonts/outfit-300-700.woff2',
+  weight: '300 700',
   variable: '--font-sans',
   display: 'swap',
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Aroma Affaire, Maison de Parfum',
-    template: '%s · Aroma Affaire',
+    default: SITE_NAME,
+    template: `%s · ${SITE_NAME}`,
   },
   description:
-    'Eaux de parfum composed in small batches. Cash on delivery across Pakistan.',
+    'Explore the Aroma Affaire fragrance collection and order perfume online for delivery across Pakistan.',
   icons: {
     icon: '/aroma_affair_logo.png',
     shortcut: '/aroma_affair_logo.png',

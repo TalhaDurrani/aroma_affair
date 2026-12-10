@@ -3,3 +3,5 @@ export function toNonNegativeInt(value: unknown): number | null {
   const n = typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
   return typeof n === 'number' && Number.isInteger(n) && n >= 0 ? n : null;
 }
+export const isUuid = (value: string) => /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(value);
+export const TRACKING_ID_RE = /^ORD-[A-Za-z0-9_-]{6,20}$/;

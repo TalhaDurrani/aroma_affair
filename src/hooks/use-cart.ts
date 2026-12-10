@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Product, ProductVariant } from '@/lib/types';
 import { variantImage } from '@/lib/product-display';
+import { cartQuantityLimit, MAX_ORDER_LINES } from '@/lib/pricing';
+import { trackStoreEvent } from '@/lib/analytics-client';
 
 export interface CartItem {
   id: string; // productId + variantId
@@ -71,7 +73,8 @@ export function useCart() {
     const cartId = `${product.id}-${variant.id}`;
     const existing = current.find((i) => i.id === cartId);
     const already = existing?.quantity ?? 0;
-    const toAdd = Math.max(0, Math.min(quantity, variant.stock - already));
+    if (!existing && current.length >= MAX_ORDER_LINES) return 0;
+    const toAdd = Math.max(0, Math.min(quantity, cartQuantityLimit(variant.stock) - already));
     if (toAdd === 0) return 0;
 
     if (existing) {
@@ -96,6 +99,7 @@ export function useCart() {
         },
       ]);
     }
+    trackStoreEvent('add_to_bag');
     return toAdd;
   };
 
@@ -107,7 +111,7 @@ export function useCart() {
     saveCart(
       readCart().map((i) => {
         if (i.id !== cartId) return i;
-        const max = typeof i.stock === 'number' ? i.stock : i.quantity;
+        const max = cartQuantityLimit(typeof i.stock === 'number' ? i.stock : i.quantity);
         return { ...i, quantity: Math.min(max, Math.max(1, i.quantity + delta)) };
       })
     );
@@ -120,20 +124,25 @@ export function useCart() {
    * cap quantities, and drop sizes that are hidden or sold out.
    * Returns the names of items that were removed or reduced.
    */
-  const syncWithProducts = (products: Product[]): string[] => {
+  const syncWithProducts = useCallback((products: Product[], checkedProducts: string[]): string[] => {
     const variants = new Map<string, { product: Product; variant: ProductVariant }>();
     for (const product of products) {
       for (const variant of product.variants) variants.set(variant.id, { product, variant });
     }
     const changed: string[] = [];
     const next: CartItem[] = [];
+    const checked = new Set(checkedProducts);
     for (const item of readCart()) {
+      if (!checked.has(item.productId)) {
+        next.push(item);
+        continue;
+      }
       const live = variants.get(item.variantId);
       if (!live || live.product.sold_out || !live.variant.is_active || live.variant.stock <= 0) {
         changed.push(`${item.name} (${item.size})`);
         continue;
       }
-      const quantity = Math.min(item.quantity, live.variant.stock);
+      const quantity = Math.min(item.quantity, cartQuantityLimit(live.variant.stock));
       if (quantity < item.quantity) changed.push(`${item.name} (${item.size})`);
       next.push({
         ...item,
@@ -143,9 +152,12 @@ export function useCart() {
         quantity,
       });
     }
-    saveCart(next);
+    if (next.length > MAX_ORDER_LINES) {
+      changed.push(...next.slice(MAX_ORDER_LINES).map((item) => `${item.name} (${item.size})`));
+    }
+    saveCart(next.slice(0, MAX_ORDER_LINES));
     return changed;
-  };
+  }, [saveCart]);
 
   const total = cart.reduce((acc, item) => acc + item.price * item.quantity, 0);
   const itemsCount = cart.reduce((acc, item) => acc + item.quantity, 0);

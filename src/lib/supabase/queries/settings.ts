@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Coupon, StoreSettings } from '@/lib/types';
+import { createClient } from '@/lib/supabase/server';
 
 const SETTINGS_COLUMNS =
   'delivery_fee, free_delivery_threshold, gift_wrap_fee, max_orders_per_phone_per_day, updated_at';
@@ -14,6 +15,15 @@ export async function getStoreSettings(supabase: SupabaseClient): Promise<StoreS
     .single();
   if (error) throw error;
   return data as StoreSettings;
+}
+
+export async function readStoreSettings(): Promise<StoreSettings | null> {
+  try {
+    return await getStoreSettings(await createClient());
+  } catch (error) {
+    console.error('Could not load store fees:', error);
+    return null;
+  }
 }
 
 /** Admin only (enforced by RLS). */

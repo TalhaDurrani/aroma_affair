@@ -1,8 +1,8 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { Loader2, Phone, Mail, MapPin, Gift, MessageSquareText, ChevronLeft, ChevronRight, Receipt, ArrowRight } from 'lucide-react';
+import { Loader2, Phone, Mail, MapPin, Gift, MessageSquareText, ChevronLeft, ChevronRight, Receipt, ArrowRight, Download } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import type { Order, OrderStatus } from '@/lib/types';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
@@ -10,6 +10,8 @@ import { OrderTotals } from '@/components/order/OrderTotals';
 import { formatPKR, cn } from '@/lib/utils';
 import { GlassSelect } from '@/components/ui/glass-select';
 import { AdminHeader } from '@/components/admin/AdminShell';
+import { CashPayment } from '@/components/admin/CashPayment';
+import { SendOrderReceipt } from '@/components/admin/SendOrderReceipt';
 import { STATUS, STATUS_OPTIONS, STATUS_ORDER, NEXT_STEP, StatusPill, shortDate } from '@/components/admin/status';
 import { formatSize } from '@/lib/product-display';
 
@@ -34,8 +36,10 @@ function Orders() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [reload, setReload] = useState(0);
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<Order | null>(null);
+  const detailsRequest = useRef(0);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
 
   const setFilter = (s: OrderStatus | 'All') => {
@@ -47,32 +51,43 @@ function Orders() {
     router.replace(q.size ? `${pathname}?${q}` : pathname, { scroll: false });
   };
 
-  const fetchOrders = useCallback(() => {
+  useEffect(() => {
+    const controller = new AbortController();
     setLoading(true);
     const filterQuery = statusFilter !== 'All' ? `&status=${statusFilter}` : '';
-    fetch(`/api/orders?page=${page}&pageSize=${PAGE_SIZE}${filterQuery}`)
-      .then((res) => res.json())
-      .then((data) => {
-        if (data && Array.isArray(data.orders)) {
-          setOrders(data.orders);
-          setTotalCount(data.total);
+    fetch(`/api/orders?page=${page}&pageSize=${PAGE_SIZE}${filterQuery}`, { cache: 'no-store', signal: controller.signal })
+      .then(async (res) => {
+        if (!res.ok) throw new Error('Could not load orders');
+        const data = await res.json();
+        if (controller.signal.aborted) return;
+        setOrders(data.orders);
+        setTotalCount(data.total);
+        const lastPage = Math.max(1, Math.ceil(data.total / PAGE_SIZE));
+        if (page > lastPage) setPage(lastPage);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          toast({ variant: 'destructive', title: 'Could not load orders', description: 'Please refresh the page.' });
         }
       })
-      .catch(() => toast({ variant: 'destructive', title: 'Could not load orders', description: 'Please refresh the page.' }))
-      .finally(() => setLoading(false));
-  }, [page, statusFilter]);
-
-  useEffect(() => {
-    fetchOrders();
-  }, [fetchOrders]);
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, [page, statusFilter, reload]);
 
   const openOrder = useCallback(async (order: Pick<Order, 'id'> & Partial<Order>) => {
+    const request = ++detailsRequest.current;
     if (order.customerName) setSelected(order as Order);
     try {
-      const res = await fetch(`/api/orders/${order.id}`);
-      if (res.ok) setSelected(await res.json());
+      const res = await fetch(`/api/orders/${encodeURIComponent(order.id)}`, { cache: 'no-store' });
+      if (!res.ok) throw new Error('Could not load order details');
+      const details = await res.json();
+      if (request === detailsRequest.current) setSelected(details);
     } catch (e) {
-      console.error('Failed to load order:', e);
+      if (request === detailsRequest.current) {
+        toast({ variant: 'destructive', title: 'Could not load order details', description: 'Open the order again to retry.' });
+      }
     }
   }, []);
 
@@ -83,6 +98,7 @@ function Orders() {
   }, [openParam, openOrder]);
 
   const closeOrder = () => {
+    detailsRequest.current += 1;
     setSelected(null);
     if (openParam) {
       const q = new URLSearchParams(params.toString());
@@ -104,7 +120,11 @@ function Orders() {
         throw new Error(data.error || 'Could not update the status.');
       }
       toast({ title: `Marked ${STATUS[next].label.toLowerCase()}`, description: orderId });
-      setOrders((list) => list.map((o) => (o.id === orderId ? { ...o, status: next } : o)));
+      setOrders((list) => list.flatMap((order) => {
+        if (order.id !== orderId) return [order];
+        return statusFilter === 'All' || statusFilter === next ? [{ ...order, status: next }] : [];
+      }));
+      setReload((value) => value + 1);
       setSelected((s) => (s?.id === orderId ? { ...s, status: next } : s));
     } catch (error: any) {
       toast({ variant: 'destructive', title: 'Not saved', description: error.message });
@@ -115,12 +135,21 @@ function Orders() {
 
   const pages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
 
+  const updateCash = (orderId: string, cashReceivedAt: string | null) => {
+    setOrders((list) => list.map((order) => order.id === orderId ? { ...order, cashReceivedAt } : order));
+  };
+
   return (
     <>
       <AdminHeader
         eyebrow="Orders"
         title={<>Orders <span className="t-script text-velvet text-[1.1em]">to fulfil</span></>}
         description={`${totalCount} ${statusFilter === 'All' ? 'in total' : STATUS[statusFilter].label.toLowerCase()}. Tap an order to see the customer, address and items.`}
+        actions={
+          <a href="/api/admin/orders/cash-export" className="btn-outline btn-sm" download>
+            <Download className="w-4 h-4" aria-hidden="true" /> Export cash CSV
+          </a>
+        }
       />
 
       <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-3 px-3 md:mx-0 md:px-0 pb-1">
@@ -169,19 +198,27 @@ function Orders() {
                         className="cursor-pointer [&>td]:transition-colors hover:[&>td]:bg-sand/60 [&>td:first-child]:rounded-l-2xl [&>td:last-child]:rounded-r-2xl"
                       >
                         <td className="px-4 py-3.5">
-                          <div className="flex items-center gap-3">
+                          <button
+                            type="button"
+                            onClick={(event) => { event.stopPropagation(); void openOrder(o); }}
+                            aria-label={`Open order for ${o.customerName}`}
+                            className="flex items-center gap-3 rounded-xl text-left"
+                          >
                             <span className="w-10 h-10 rounded-full bg-blush text-velvet font-semibold flex items-center justify-center shrink-0">
                               {o.customerName?.[0]?.toUpperCase() ?? '?'}
                             </span>
                             <span>
                               <span className="block font-medium">{o.customerName}</span>
-                              <span className="block text-xs text-ink-soft">{o.city}{o.giftWrap && ' · gift wrap'}</span>
+                              <span className="block text-xs text-ink-soft">{o.city}{o.phone && ` · ${o.phone}`}{o.giftWrap && ' · gift wrap'}</span>
                             </span>
-                          </div>
+                          </button>
                         </td>
                         <td className="px-4 py-3.5 font-mono text-[13px] text-ink-soft">{o.id}</td>
                         <td className="px-4 py-3.5 text-sm">{shortDate(o.createdAt)}</td>
-                        <td className="px-4 py-3.5 text-right font-semibold tabular-nums">{formatPKR(o.totalAmount)}</td>
+                        <td className="px-4 py-3.5 text-right font-semibold tabular-nums">
+                          {formatPKR(o.totalAmount)}
+                          <CashStatus order={o} />
+                        </td>
                         <td className="px-4 py-3.5" onClick={(e) => e.stopPropagation()}>
                           <GlassSelect
                             variant="compact"
@@ -227,6 +264,7 @@ function Orders() {
                     </span>
                     <span className="text-right">
                       <span className="block font-semibold tabular-nums">{formatPKR(o.totalAmount)}</span>
+                      <CashStatus order={o} />
                       <ArrowRight className="w-4 h-4 text-ink-soft ml-auto mt-2" />
                     </span>
                   </button>
@@ -251,14 +289,33 @@ function Orders() {
 
       <Sheet open={Boolean(selected)} onOpenChange={(o) => !o && closeOrder()}>
         <SheetContent className="w-full sm:max-w-[34rem] p-0 border-0 bg-background sm:rounded-l-[32px] overflow-y-auto">
-          {selected && <OrderDrawer order={selected} updating={updatingId === selected.id} onStatus={(s) => updateStatus(selected.id, s)} />}
+          {selected && (
+            <OrderDrawer
+              order={selected}
+              updating={updatingId === selected.id}
+              onStatus={(status) => updateStatus(selected.id, status)}
+              onCashChange={updateCash}
+            />
+          )}
         </SheetContent>
       </Sheet>
     </>
   );
 }
 
-function OrderDrawer({ order, updating, onStatus }: { order: Order; updating: boolean; onStatus: (s: OrderStatus) => void }) {
+function CashStatus({ order }: { order: Order }) {
+  const label = order.cashReceivedAt ? 'Cash received' : order.status === 'delivered' && order.totalAmount > 0 ? 'Cash unrecorded' : null;
+  return label && <span className="block whitespace-nowrap text-xs font-normal text-ink-soft">{label}</span>;
+}
+
+function OrderDrawer({
+  order, updating, onStatus, onCashChange,
+}: {
+  order: Order;
+  updating: boolean;
+  onStatus: (status: OrderStatus) => void;
+  onCashChange: (orderId: string, collectedAt: string | null) => void;
+}) {
   const next = NEXT_STEP[order.status];
   const phoneDigits = order.phone?.replace(/[^\d+]/g, '');
   return (
@@ -306,22 +363,32 @@ function OrderDrawer({ order, updating, onStatus }: { order: Order; updating: bo
           )}
         </section>
 
+        <CashPayment key={order.id} order={order} updatingStatus={updating} onChange={onCashChange} />
+
         {/* Delivery */}
         <section className="card-soft p-5 space-y-3">
+          <h3 className="font-semibold">Customer details</h3>
           <p className="flex items-start gap-3">
             <span className="w-9 h-9 rounded-full bg-blush text-velvet flex items-center justify-center shrink-0"><MapPin className="w-4 h-4" /></span>
-            <span className="pt-1.5">{order.address}<br />{order.city}, Pakistan</span>
+            <span className="pt-1.5">{order.address}<br />{[order.city, order.postal_code, 'Pakistan'].filter(Boolean).join(', ')}</span>
           </p>
           <p className="flex items-center gap-3">
             <span className="w-9 h-9 rounded-full bg-blush text-velvet flex items-center justify-center shrink-0"><Phone className="w-4 h-4" /></span>
-            <span className="font-mono">{order.phone}</span>
+            <a href={`tel:${phoneDigits}`} className="font-medium hover:underline">{order.phone}</a>
           </p>
+          {order.email && (
+            <p className="flex items-center gap-3">
+              <span className="w-9 h-9 rounded-full bg-blush text-velvet flex items-center justify-center shrink-0"><Mail className="w-4 h-4" /></span>
+              <a href={`mailto:${order.email}`} className="min-w-0 break-all font-medium hover:underline">{order.email}</a>
+            </p>
+          )}
           {order.notes && (
             <p className="flex items-start gap-3">
               <span className="w-9 h-9 rounded-full bg-blush text-velvet flex items-center justify-center shrink-0"><MessageSquareText className="w-4 h-4" /></span>
               <span className="pt-1.5 text-ink-soft">{order.notes}</span>
             </p>
           )}
+          <SendOrderReceipt key={order.id} orderId={order.id} />
         </section>
 
         {order.giftWrap && (
@@ -350,7 +417,7 @@ function OrderDrawer({ order, updating, onStatus }: { order: Order; updating: bo
             </ul>
           )}
           <div className="mt-3 pt-4 border-t border-ink/10">
-            <OrderTotals order={order} totalLabel="To collect in cash" />
+            <OrderTotals order={order} totalLabel="Order total" />
           </div>
         </section>
       </div>

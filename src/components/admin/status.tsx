@@ -6,7 +6,7 @@ export const STATUS: Record<OrderStatus, { label: string; pill: string; dot: str
   pending: { label: 'New', pill: 'bg-amber-50 text-amber-800', dot: 'bg-amber-500', hint: 'Call the customer to confirm' },
   confirmed_via_call: { label: 'Confirmed', pill: 'bg-sky-50 text-sky-800', dot: 'bg-sky-500', hint: 'Pack and hand to the courier' },
   shipped: { label: 'Shipped', pill: 'bg-violet-50 text-violet-800', dot: 'bg-violet-500', hint: 'On its way' },
-  delivered: { label: 'Delivered', pill: 'bg-emerald-50 text-emerald-800', dot: 'bg-emerald-500', hint: 'Cash collected' },
+  delivered: { label: 'Delivered', pill: 'bg-emerald-50 text-emerald-800', dot: 'bg-emerald-500', hint: 'The customer received the order' },
   returned: { label: 'Returned', pill: 'bg-orange-50 text-orange-800', dot: 'bg-orange-500', hint: 'Came back to us' },
   cancelled: { label: 'Cancelled', pill: 'bg-blush text-velvet', dot: 'bg-rose', hint: 'Will not be sent' },
 };

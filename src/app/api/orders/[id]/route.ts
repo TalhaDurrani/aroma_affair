@@ -30,14 +30,14 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
     const fullOrder = await getOrderById(supabase, id);
     if (fullOrder) {
-      return NextResponse.json(fullOrder);
+      return NextResponse.json(fullOrder, { headers: { 'Cache-Control': 'private, no-store' } });
     }
 
     const tracking = await getOrderTracking(supabase, id);
     if (!tracking) {
       return NextResponse.json({ error: 'Order not found' }, { status: 404 });
     }
-    return NextResponse.json(tracking);
+    return NextResponse.json(tracking, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (error: any) {
     console.error('Order lookup error:', error);
     return NextResponse.json({ error: 'Could not load the order' }, { status: 500 });

@@ -30,6 +30,7 @@ interface OrderRow {
   status: string;
   created_at: string;
   order_items?: OrderItemRow[];
+  order_cod_payments?: { collected_at: string } | null;
 }
 
 interface OrderItemRow {
@@ -153,12 +154,12 @@ export async function createOrderSafely(
 export async function getOrderTracking(
   supabase: SupabaseClient,
   id: string
-): Promise<Partial<Order> | null> {
+): Promise<Omit<Order, 'user_id' | 'address' | 'phone' | 'email' | 'postal_code' | 'notes' | 'giftMessage'> | null> {
   const { data, error } = await supabase.rpc('get_order_tracking', {
     p_order_id: id,
   });
   if (error) throw error;
-  return (data as Partial<Order> | null) ?? null;
+  return data ?? null;
 }
 
 /**
@@ -209,7 +210,8 @@ export async function getOrdersAdmin(
       `id, user_id, "customerName", email, phone, address, city,
        postal_code, notes, "giftWrap", "giftMessage",
        subtotal, delivery_fee, gift_wrap_fee, discount_amount, "totalAmount",
-       coupon_code, payment_method, status, created_at`,
+       coupon_code, payment_method, status, created_at,
+       order_cod_payments (collected_at)`,
       { count: 'exact' }
     )
     .order('created_at', { ascending: false })
@@ -223,7 +225,10 @@ export async function getOrdersAdmin(
 
   if (error) throw error;
 
-  const orders = (data ?? []).map((row) => mapOrder(row as OrderRow));
+  const orders = ((data ?? []) as unknown as OrderRow[]).map((row) => ({
+    ...mapOrder(row),
+    cashReceivedAt: row.order_cod_payments?.collected_at ?? null,
+  }));
   return { orders, total: count ?? 0 };
 }
 
@@ -241,6 +246,15 @@ export async function updateOrderStatus(
     .eq('id', id);
 
   if (error) throw error;
+}
+
+export async function countOrdersByStatus(supabase: SupabaseClient, status: OrderStatus) {
+  const { count, error } = await supabase
+    .from('orders')
+    .select('id', { count: 'exact', head: true })
+    .eq('status', status);
+  if (error) throw error;
+  return count ?? 0;
 }
 
 /**

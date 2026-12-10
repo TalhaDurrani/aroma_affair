@@ -50,10 +50,9 @@ export function ProductCard({
   };
 
   return (
-    <Link
-      href={`/product/${product.id}`}
+    <article
       data-reveal
-      className={cn('group lift block bg-white rounded-[26px] p-2 pb-4', className)}
+      className={cn('group lift relative block bg-white rounded-[26px] p-2 pb-4', className)}
     >
       <div className="relative aspect-[4/5] rounded-[20px] overflow-hidden bg-sand">
         {first ? (
@@ -65,7 +64,7 @@ export function ProductCard({
                 alt=""
                 fill
                 sizes={sizes}
-                className="object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+              className="object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100 motion-reduce:transition-none"
               />
             )}
           </>
@@ -81,7 +80,7 @@ export function ProductCard({
             onClick={quickAdd}
             aria-label={`Add ${product.name}, ${formatSize(quickVariant.size)}, to bag`}
             className={cn(
-              'icon-btn absolute top-2.5 right-2.5 shadow-md',
+              'icon-btn absolute top-2.5 right-2.5 z-10 shadow-md',
               justAdded ? 'bg-velvet text-white' : 'bg-white/90 backdrop-blur text-ink hover:bg-white'
             )}
           >
@@ -103,12 +102,16 @@ export function ProductCard({
       <div className="px-2.5 pt-3.5">
         <p className="text-[12px] text-ink-soft">{FAMILY_LABEL[product.category] ?? product.category}</p>
         <div className="mt-0.5 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-3">
-          <h3 className="font-semibold text-[1.05rem] leading-snug truncate">{product.name}</h3>
+          <h3 className="font-semibold text-[1.05rem] leading-snug truncate">
+            <Link href={`/product/${product.id}`} prefetch={false} className="after:absolute after:inset-0 after:rounded-[26px] focus-visible:after:ring-2 focus-visible:after:ring-velvet">
+              {product.name}
+            </Link>
+          </h3>
           <span className="shrink-0 font-semibold text-velvet text-[0.95rem]">
             {range ? formatPKR(range.min) : '—'}
           </span>
         </div>
       </div>
-    </Link>
+    </article>
   );
 }

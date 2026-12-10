@@ -307,7 +307,7 @@
 /* Only the page content moves: the navigation stays put, and a transform
    on a wrapper would unpin the fixed phone nav while it animated. */
 .page-enter main {
-  animation: page-fade 0.5s ease-out both, page-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: page-fade 0.22s ease-out both, page-rise 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .admin-enter {
   animation: page-fade 0.45s ease-out both, page-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;

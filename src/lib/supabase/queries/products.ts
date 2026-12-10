@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Product, ProductVariant } from '@/lib/types';
+import { isUuid } from '@/lib/validation';
 
 // ─── DB row shapes ────────────────────────────────────────────────────────────
 
@@ -68,8 +69,8 @@ function mapProduct(row: ProductRow, variants: VariantRow[]): Product {
  * Fetch all active products sorted by `created_at DESC`, each with their
  * variants (all variant activity states included so UI can filter).
  */
-export async function getActiveProducts(supabase: SupabaseClient): Promise<Product[]> {
-  const { data, error } = await supabase
+export async function getActiveProducts(supabase: SupabaseClient, options: { limit?: number; ids?: string[] } = {}): Promise<Product[]> {
+  let query = supabase
     .from('products')
     .select(
       `id, name, description, category, concentration, images,
@@ -77,8 +78,12 @@ export async function getActiveProducts(supabase: SupabaseClient): Promise<Produ
        product_variants (id, "productId", size, price, stock, sku, is_active, image_url)`
     )
     .eq('is_active', true)
+    .eq('product_variants.is_active', true)
     .order('created_at', { ascending: false });
 
+  if (options.limit !== undefined) query = query.limit(options.limit);
+  if (options.ids) query = query.in('id', options.ids);
+  const { data, error } = await query;
   if (error) throw error;
   if (!data) return [];
 
@@ -88,13 +93,14 @@ export async function getActiveProducts(supabase: SupabaseClient): Promise<Produ
 }
 
 /**
- * Fetch a single product (regardless of `is_active`) with all its variants.
+ * Fetch a published product with its active variants.
  * Returns `null` when no product matches the given `id`.
  */
-export async function getProductWithVariants(
+export async function getPublicProduct(
   supabase: SupabaseClient,
   id: string
 ): Promise<Product | null> {
+  if (!isUuid(id)) return null;
   const { data, error } = await supabase
     .from('products')
     .select(
@@ -103,6 +109,8 @@ export async function getProductWithVariants(
        product_variants (id, "productId", size, price, stock, sku, is_active, image_url)`
     )
     .eq('id', id)
+    .eq('is_active', true)
+    .eq('product_variants.is_active', true)
     .single();
 
   if (error) {

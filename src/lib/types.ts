@@ -68,6 +68,8 @@ export interface Order {
   coupon_code?: string;
   payment_method: 'COD';
   status: OrderStatus;
+  /** Admin list only. The date the shop recorded receiving the money. */
+  cashReceivedAt?: string | null;
   createdAt: string;
   items?: OrderItem[];
 }

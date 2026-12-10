@@ -37,6 +37,7 @@ export function Wordmark({ className }: { className?: string }) {
  */
 export function Navbar() {
   const { itemsCount } = useCart();
+  const bagLabel = `Bag, ${itemsCount} item${itemsCount === 1 ? '' : 's'}`;
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
 
@@ -78,7 +79,7 @@ export function Navbar() {
             !scrolled && 'md:shadow-none'
           )}
         >
-          <Link href="/" aria-label="Aroma Affaire, home" className="text-[1.35rem] md:text-[1.5rem]">
+          <Link href="/" prefetch={false} aria-label="Aroma Affaire, home" className="text-[1.35rem] md:text-[1.5rem]">
             <Wordmark />
           </Link>
 
@@ -87,10 +88,11 @@ export function Navbar() {
               <li key={l.href}>
                 <Link
                   href={l.href}
-                  aria-current={isCurrent(l.href) ? 'page' : undefined}
+                  prefetch={false}
+                  aria-current={(isCurrent(l.href) || (l.href === '/shop' && routeIndex === 1) || (l.href === '/track-order' && routeIndex === 2)) ? 'page' : undefined}
                   className={cn(
                     'inline-flex items-center h-11 px-5 rounded-full text-[0.95rem] font-medium transition-colors',
-                    isCurrent(l.href) ? 'bg-ink text-white' : 'text-ink hover:bg-ink/[0.06]'
+                    (isCurrent(l.href) || (l.href === '/shop' && routeIndex === 1) || (l.href === '/track-order' && routeIndex === 2)) ? 'bg-ink text-white' : 'text-ink hover:bg-ink/[0.06]'
                   )}
                 >
                   {l.label}
@@ -101,7 +103,8 @@ export function Navbar() {
 
           <Link
             href="/cart"
-            aria-label={`Bag, ${itemsCount} item${itemsCount === 1 ? '' : 's'}`}
+            prefetch={false}
+            aria-label={bagLabel}
             className="relative inline-flex items-center gap-2.5 h-12 pl-4 pr-5 max-md:pl-3.5 max-md:pr-3.5 rounded-full max-md:bg-white max-md:text-velvet-deep md:bg-ink text-white font-medium text-[0.95rem] md:hover:bg-velvet transition-colors active:scale-95"
           >
             <ShoppingBag className="w-[18px] h-[18px]" />
@@ -127,7 +130,6 @@ export function Navbar() {
       >
         <ul className="relative grid grid-cols-4 h-full gap-1">
           <LiquidIndicator
-           
             active={activePhone}
             className="bg-white shadow-[0_6px_18px_-6px_rgba(255,255,255,0.45)]"
           />
@@ -139,9 +141,10 @@ export function Navbar() {
               <li key={l.href} data-liquid-item className="relative z-10">
                 <Link
                   href={l.href}
-                  onClick={() => setTapped(i)}
+                  onNavigate={() => setTapped(i)}
+                  prefetch={false}
                   aria-current={i === routeIndex ? 'page' : undefined}
-                  aria-label={isBag ? `Bag, ${itemsCount} items` : l.label}
+                  aria-label={isBag ? bagLabel : l.label}
                   className={cn(
                     'h-full rounded-full flex items-center justify-center gap-1.5 transition-colors duration-300 active:scale-95',
                     active ? 'text-ink' : 'text-white/75 hover:text-white'
